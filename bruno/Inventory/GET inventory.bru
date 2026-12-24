@@ -1,0 +1,19 @@
+meta {
+  name: GET inventory
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/inventory
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+}

@@ -1,0 +1,74 @@
+using System.Security.Claims;
+using Inventory.Api.Persistence;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
+
+namespace Inventory.Api.Helpers;
+
+internal sealed class WorkflowError(string message, int status = 400) : Exception(message)
+{
+    internal int Status => status;
+}
+
+internal sealed class WorkflowFilter : IExceptionFilter
+{
+    public void OnException(ExceptionContext context)
+    {
+        var error = context.Exception switch
+        {
+            WorkflowError known => known,
+            DbUpdateException => new WorkflowError(
+                "Conflict. Reload and check for duplicate or stale values.",
+                StatusCodes.Status409Conflict),
+            _ => null
+        };
+        if (error is null)
+        {
+            return;
+        }
+
+        context.Result = new ObjectResult(new ProblemDetails
+        {
+            Status = error.Status,
+            Title = error.Message,
+            Extensions = { ["traceId"] = context.HttpContext.TraceIdentifier }
+        })
+        {
+            StatusCode = error.Status
+        };
+        context.ExceptionHandled = true;
+    }
+}
+
+internal sealed class Scope(IHttpContextAccessor accessor)
+{
+    private ClaimsPrincipal User => accessor.HttpContext!.User;
+
+    internal string Actor => User.FindFirst("sub")!.Value;
+
+    internal Guid? Warehouse => User.IsInRole(nameof(AccessRole.WarehouseManager))
+        ? Guid.Parse(User.FindFirst("warehouse")!.Value)
+        : null;
+
+    internal void Demand(Guid warehouse)
+    {
+        if (Warehouse is { } assigned && assigned != warehouse)
+        {
+            throw new WorkflowError("Warehouse access denied.", StatusCodes.Status403Forbidden);
+        }
+    }
+}
+
+internal static class Lookup
+{
+    internal static string Name(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Trim().Length > 100)
+        {
+            throw new WorkflowError("Enter a name up to 100 characters.");
+        }
+
+        return value.Trim();
+    }
+}

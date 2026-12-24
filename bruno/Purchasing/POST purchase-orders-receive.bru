@@ -1,0 +1,26 @@
+meta {
+  name: POST purchase-orders-receive
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/purchase-orders/{{purchaseOrderId}}/receive
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "quantity": 6,
+    "reference": "{{receiptReferenceId}}"
+  }
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+}

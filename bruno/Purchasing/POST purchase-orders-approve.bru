@@ -1,0 +1,19 @@
+meta {
+  name: POST purchase-orders-approve
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/purchase-orders/{{purchaseOrderId}}/approve
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));
+}
