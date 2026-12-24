@@ -12,4 +12,11 @@ internal static class ApiConstants
     internal const string RulesRoute = $"{RoutePrefix}/rules";
     internal const string SuppliersRoute = $"{RoutePrefix}/suppliers";
     internal const string PurchaseOrdersRoute = $"{RoutePrefix}/purchase-orders";
+    internal const string TransfersRoute = $"{RoutePrefix}/transfers";
+    internal const string CustomersRoute = $"{RoutePrefix}/customers";
+    internal const string OrdersRoute = $"{RoutePrefix}/orders";
+    internal const string CountsRoute = $"{RoutePrefix}/counts";
+    internal const string DashboardRoute = $"{RoutePrefix}/dashboard";
+    internal const string AuditRoute = $"{RoutePrefix}/audit";
+    internal const string ReportsRoute = $"{RoutePrefix}/reports";
 }

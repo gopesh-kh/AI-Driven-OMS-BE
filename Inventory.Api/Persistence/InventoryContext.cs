@@ -19,6 +19,10 @@ public sealed class InventoryContext(DbContextOptions<InventoryContext> options)
     internal DbSet<SupplierPrice> SupplierPrices => Set<SupplierPrice>();
     internal DbSet<SupplierDeliveryMetric> SupplierDeliveryMetrics => Set<SupplierDeliveryMetric>();
     internal DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    internal DbSet<TransferOrder> TransferOrders => Set<TransferOrder>();
+    internal DbSet<Customer> Customers => Set<Customer>();
+    internal DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    internal DbSet<CycleCount> CycleCounts => Set<CycleCount>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

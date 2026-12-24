@@ -29,6 +29,8 @@ internal static class ServiceCollectionRepositoryExtensions
         services.AddScoped<IRuleRepository, RuleRepository>();
         services.AddScoped<ISupplierRepository, SupplierRepository>();
         services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
+        services.AddScoped<IOperationsRepository, OperationsRepository>();
+        services.AddScoped<IInsightsRepository, InsightsRepository>();
         services.AddScoped<IHealthRepository, HealthRepository>();
         return services;
     }

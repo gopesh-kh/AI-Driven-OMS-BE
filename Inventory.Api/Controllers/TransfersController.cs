@@ -1,0 +1,61 @@
+using Inventory.Api.Constants;
+using Inventory.Api.Dtos;
+using Inventory.Api.Helpers;
+using Inventory.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Inventory.Api.Controllers;
+
+/// <summary>Inter-warehouse stock transfer workflows.</summary>
+[ApiController]
+[Authorize]
+[Route(ApiConstants.TransfersRoute)]
+public sealed class TransfersController(IOperationsService service) : ControllerBase
+{
+    /// <summary>List authorized transfers.</summary>
+    [HttpGet]
+    public Task<object> List(CancellationToken cancellationToken) =>
+        service.ListTransfers(cancellationToken);
+
+    /// <summary>Request a transfer between two different locations.</summary>
+    [HttpPost]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    public async Task<IActionResult> Create(TransferInput input, CancellationToken cancellationToken)
+    {
+        var result = await service.CreateTransfer(input, cancellationToken);
+        return result.IsSuccess
+            ? StatusCode(StatusCodes.Status201Created, new { id = result.Value })
+            : this.ToProblem(result.Error!);
+    }
+
+    /// <summary>Approve a requested transfer.</summary>
+    [HttpPost("{id:guid}/approve")]
+    [Authorize(Roles = "Administrator")]
+    public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await service.ApproveTransfer(id, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
+    /// <summary>Dispatch an approved transfer into transit.</summary>
+    [HttpPost("{id:guid}/dispatch")]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    public async Task<IActionResult> Dispatch(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await service.DispatchTransfer(id, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
+    /// <summary>Receive an in-transit transfer at destination.</summary>
+    [HttpPost("{id:guid}/receive")]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    public async Task<IActionResult> Receive(
+        Guid id,
+        ReceiveTransferInput input,
+        CancellationToken cancellationToken)
+    {
+        var result = await service.ReceiveTransfer(id, input, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+}
