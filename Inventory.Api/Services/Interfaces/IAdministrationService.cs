@@ -1,4 +1,5 @@
 using Inventory.Api.Dtos;
+using Inventory.Api.Helpers;
 
 namespace Inventory.Api.Services.Interfaces;
 
@@ -6,17 +7,17 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IAdministrationService
 {
     /// <summary>List authorized warehouse hierarchy.</summary>
-    Task<object> Sites(Guid? warehouseId);
+    Task<Result<object>> Sites(Guid? warehouseId);
 
     /// <summary>Create a warehouse, zone or location.</summary>
-    Task<Guid> Create(SiteInput input);
+    Task<Result<Guid>> Create(SiteInput input);
 
     /// <summary>Archive a leaf site without removing history.</summary>
-    Task Archive(Guid id);
+    Task<Result> Archive(Guid id);
 
     /// <summary>List registered accounts with their roles and warehouse assignments.</summary>
     Task<object> Users();
 
     /// <summary>Change user role, warehouse assignment or disabled status.</summary>
-    Task Assign(string id, Assignment input);
+    Task<Result> Assign(string id, Assignment input);
 }

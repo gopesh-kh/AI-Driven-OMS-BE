@@ -1,4 +1,5 @@
 using Inventory.Api.Dtos;
+using Inventory.Api.Helpers;
 
 namespace Inventory.Api.Services.Interfaces;
 
@@ -6,13 +7,17 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IAccountService
 {
     /// <summary>Register a new account with the default read-only role.</summary>
-    Task Register(SignUpRequest input, CancellationToken cancellationToken = default);
+    Task<Result> Register(SignUpRequest input, CancellationToken cancellationToken = default);
 
     /// <summary>Generate a password reset instruction for an active account email.</summary>
-    Task<ForgotPasswordResponse> ForgotPassword(ForgotPasswordRequest input, CancellationToken cancellationToken = default);
+    Task<ForgotPasswordResponse> ForgotPassword(
+        ForgotPasswordRequest input,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Reset an account password using a valid reset token.</summary>
-    Task ResetPassword(ResetPasswordRequest input, CancellationToken cancellationToken = default);
+    Task<Result> ResetPassword(
+        ResetPasswordRequest input,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Validate credentials and issue a short-lived access token and refresh cookie.</summary>
     Task<SessionInfo?> Login(Credentials input, CancellationToken cancellationToken = default);

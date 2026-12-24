@@ -12,87 +12,120 @@ internal sealed class AdministrationService(
     IAccountRepository accounts,
     TimeProvider clock) : IAdministrationService
 {
-    public async Task<object> Sites(Guid? warehouseId)
+    public async Task<Result<object>> Sites(Guid? warehouseId)
     {
-        if (warehouseId.HasValue)
+        if (warehouseId.HasValue
+            && scope.Warehouse is { } assigned
+            && assigned != warehouseId.Value)
         {
-            scope.Demand(warehouseId.Value);
+            return Result<object>.Fail("Warehouse access denied.", StatusCodes.Status403Forbidden);
         }
 
         var filter = scope.Warehouse ?? warehouseId;
-        return await repository.ListSites(filter);
+        return Result<object>.Ok(await repository.ListSites(filter));
     }
 
-    public async Task<Guid> Create(SiteInput input)
+    public async Task<Result<Guid>> Create(SiteInput input)
     {
-        var parent = input.ParentId is { } parentId
-            ? await repository.FindSite(parentId) ?? throw new WorkflowError("Record unavailable.", 404)
-            : null;
+        if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Trim().Length > 100)
+        {
+            return Result<Guid>.Fail("Enter a name up to 100 characters.");
+        }
+
+        Site? parent = null;
+        if (input.ParentId is { } parentId)
+        {
+            parent = await repository.FindSite(parentId);
+            if (parent is null)
+            {
+                return Result<Guid>.Fail("Record unavailable.", StatusCodes.Status404NotFound);
+            }
+        }
+
         var kind = parent?.Kind switch
         {
             null => "Warehouse",
             "Warehouse" => "Zone",
             "Zone" => "Location",
-            _ => throw new WorkflowError("Locations cannot have children.")
+            _ => null
         };
+        if (kind is null)
+        {
+            return Result<Guid>.Fail("Locations cannot have children.");
+        }
 
         var site = new Site
         {
-            Name = Lookup.Name(input.Name),
+            Name = input.Name.Trim(),
             ParentId = input.ParentId,
             Kind = kind
         };
         site.WarehouseId = parent?.WarehouseId ?? site.Id;
         repository.AddSite(site);
         await repository.Save();
-        return site.Id;
+        return Result<Guid>.Ok(site.Id);
     }
 
-    public async Task Archive(Guid id)
+    public async Task<Result> Archive(Guid id)
     {
-        var site = await repository.FindSite(id) ?? throw new WorkflowError("Record unavailable.", 404);
+        var site = await repository.FindSite(id);
+        if (site is null)
+        {
+            return Result.Fail("Record unavailable.", StatusCodes.Status404NotFound);
+        }
+
         if (await repository.HasChildSites(id))
         {
-            throw new WorkflowError("Archive child records first.", 409);
+            return Result.Fail("Archive child records first.", StatusCodes.Status409Conflict);
         }
 
         if (await repository.HasStockOnHand(id))
         {
-            throw new WorkflowError("Move stock before archiving.", 409);
+            return Result.Fail("Move stock before archiving.", StatusCodes.Status409Conflict);
         }
 
         site.Archive(scope.Actor, clock.GetUtcNow());
         await repository.Save();
+        return Result.Ok();
     }
 
     public Task<object> Users() => accounts.List();
 
-    public async Task Assign(string id, Assignment input)
+    public async Task<Result> Assign(string id, Assignment input)
     {
         if (id == scope.Actor
             || !Enum.TryParse<AccessRole>(input.Role, out var role)
             || !Enum.IsDefined(role)
             || input.Role != role.ToString())
         {
-            throw new WorkflowError("Choose another account and a valid role.");
+            return Result.Fail("Choose another account and a valid role.");
         }
 
         if ((role == AccessRole.WarehouseManager) != input.WarehouseId.HasValue)
         {
-            throw new WorkflowError("Invalid warehouse assignment.");
+            return Result.Fail("Invalid warehouse assignment.");
         }
 
         if (input.WarehouseId is { } warehouseId)
         {
-            var warehouse = await repository.FindSite(warehouseId)
-                ?? throw new WorkflowError("Record unavailable.", 404);
+            var warehouse = await repository.FindSite(warehouseId);
+            if (warehouse is null)
+            {
+                return Result.Fail("Record unavailable.", StatusCodes.Status404NotFound);
+            }
+
             if (warehouse.ParentId != null)
             {
-                throw new WorkflowError("Invalid warehouse assignment.");
+                return Result.Fail("Invalid warehouse assignment.");
             }
         }
 
-        var account = await accounts.ById(id) ?? throw new WorkflowError("Account unavailable.", 404);
+        var account = await accounts.ById(id);
+        if (account is null)
+        {
+            return Result.Fail("Account unavailable.", StatusCodes.Status404NotFound);
+        }
+
         account.Access = role;
         account.WarehouseId = input.WarehouseId;
         account.Disabled = input.Disabled;
@@ -107,9 +140,8 @@ internal sealed class AdministrationService(
             At = clock.GetUtcNow()
         });
 
-        if (!await accounts.Update(account))
-        {
-            throw new WorkflowError("Account changed.", 409);
-        }
+        return await accounts.Update(account)
+            ? Result.Ok()
+            : Result.Fail("Account changed.", StatusCodes.Status409Conflict);
     }
 }

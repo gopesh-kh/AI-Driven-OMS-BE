@@ -1,5 +1,6 @@
 using Inventory.Api.Constants;
 using Inventory.Api.Dtos;
+using Inventory.Api.Helpers;
 using Inventory.Api.Services;
 using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -20,8 +21,8 @@ public sealed class AuthController(IAccountService accounts) : ControllerBase
         SignUpRequest input,
         CancellationToken cancellationToken)
     {
-        await accounts.Register(input, cancellationToken);
-        return NoContent();
+        var result = await accounts.Register(input, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
     }
 
     /// <summary>Start a session and set an HTTP-only refresh cookie.</summary>
@@ -46,8 +47,8 @@ public sealed class AuthController(IAccountService accounts) : ControllerBase
         ResetPasswordRequest input,
         CancellationToken cancellationToken)
     {
-        await accounts.ResetPassword(input, cancellationToken);
-        return NoContent();
+        var result = await accounts.ResetPassword(input, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
     }
 
     /// <summary>Rotate a valid session cookie and invalidate its predecessor.</summary>
