@@ -16,6 +16,7 @@ internal static class ServiceCollectionServiceExtensions
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<IRuleService, RuleService>();
         services.AddScoped<ISupplierService, SupplierService>();
+        services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
         services.AddScoped<IHealthService, HealthService>();
         return services;
     }
