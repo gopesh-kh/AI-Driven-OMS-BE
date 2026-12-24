@@ -39,7 +39,14 @@ public sealed class IdentityTests
         Assert.Equal(HttpStatusCode.NoContent, signUp.StatusCode);
 
         var duplicateSignUp = await client.PostAsJsonAsync(root + "register", new { username, email, password });
-        Assert.Equal(HttpStatusCode.BadRequest, duplicateSignUp.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, duplicateSignUp.StatusCode);
+
+        var weakPasswordSignUp = await client.PostAsJsonAsync(
+            root + "register",
+            new { username = "shortpass", email = "short@example.test", password = "Short@123" });
+        Assert.Equal(HttpStatusCode.BadRequest, weakPasswordSignUp.StatusCode);
+        var weakPasswordBody = await weakPasswordSignUp.Content.ReadAsStringAsync();
+        Assert.Contains("12", weakPasswordBody);
 
         var login = await client.PostAsJsonAsync(root + "login", new { username, password });
         login.EnsureSuccessStatusCode();

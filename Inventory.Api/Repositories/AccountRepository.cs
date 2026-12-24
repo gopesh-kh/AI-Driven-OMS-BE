@@ -61,8 +61,13 @@ internal sealed class AccountRepository(
         });
     }
 
-    public async Task<bool> CreateWithPassword(Account account, string password) =>
-        (await users.CreateAsync(account, password)).Succeeded;
+    public async Task<string?> CreateWithPassword(Account account, string password)
+    {
+        var result = await users.CreateAsync(account, password);
+        return result.Succeeded
+            ? null
+            : string.Join(" ", result.Errors.Select(error => error.Description));
+    }
 
     public async Task<bool> Verify(Account account, string password) =>
         (await signIn.CheckPasswordSignInAsync(account, password, lockoutOnFailure: true)).Succeeded;
@@ -73,8 +78,13 @@ internal sealed class AccountRepository(
     public Task<string> GeneratePasswordResetToken(Account account) =>
         users.GeneratePasswordResetTokenAsync(account);
 
-    public async Task<bool> ResetPassword(Account account, string token, string newPassword) =>
-        (await users.ResetPasswordAsync(account, token, newPassword)).Succeeded;
+    public async Task<string?> ResetPassword(Account account, string token, string newPassword)
+    {
+        var result = await users.ResetPasswordAsync(account, token, newPassword);
+        return result.Succeeded
+            ? null
+            : string.Join(" ", result.Errors.Select(error => error.Description));
+    }
 
     public void Record(IdentityEvent entry) => database.History.Add(entry);
 }

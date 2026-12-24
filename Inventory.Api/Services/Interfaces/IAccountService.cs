@@ -6,13 +6,13 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IAccountService
 {
     /// <summary>Register a new account with the default read-only role.</summary>
-    Task<bool> Register(SignUpRequest input, CancellationToken cancellationToken = default);
+    Task Register(SignUpRequest input, CancellationToken cancellationToken = default);
 
     /// <summary>Generate a password reset instruction for an active account email.</summary>
     Task<ForgotPasswordResponse> ForgotPassword(ForgotPasswordRequest input, CancellationToken cancellationToken = default);
 
     /// <summary>Reset an account password using a valid reset token.</summary>
-    Task<bool> ResetPassword(ResetPasswordRequest input, CancellationToken cancellationToken = default);
+    Task ResetPassword(ResetPasswordRequest input, CancellationToken cancellationToken = default);
 
     /// <summary>Validate credentials and issue a short-lived access token and refresh cookie.</summary>
     Task<SessionInfo?> Login(Credentials input, CancellationToken cancellationToken = default);

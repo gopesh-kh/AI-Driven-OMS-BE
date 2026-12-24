@@ -15,10 +15,11 @@ public sealed class AuthController(IAccountService accounts) : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(
         SignUpRequest input,
-        CancellationToken cancellationToken) =>
-        await accounts.Register(input, cancellationToken)
-            ? NoContent()
-            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Check username, email and password.");
+        CancellationToken cancellationToken)
+    {
+        await accounts.Register(input, cancellationToken);
+        return NoContent();
+    }
 
     /// <summary>Start a session and set an HTTP-only refresh cookie.</summary>
     [HttpPost("login")]
@@ -40,10 +41,11 @@ public sealed class AuthController(IAccountService accounts) : ControllerBase
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword(
         ResetPasswordRequest input,
-        CancellationToken cancellationToken) =>
-        await accounts.ResetPassword(input, cancellationToken)
-            ? NoContent()
-            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid reset token or password.");
+        CancellationToken cancellationToken)
+    {
+        await accounts.ResetPassword(input, cancellationToken);
+        return NoContent();
+    }
 
     /// <summary>Rotate a valid session cookie and invalidate its predecessor.</summary>
     [HttpPost("refresh")]

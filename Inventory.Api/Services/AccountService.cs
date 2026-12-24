@@ -35,7 +35,7 @@ internal sealed class AccountService(
             At = clock.GetUtcNow()
         });
 
-    public async Task<bool> Register(
+    public async Task Register(
         SignUpRequest input,
         CancellationToken cancellationToken = default)
     {
@@ -43,14 +43,17 @@ internal sealed class AccountService(
         var email = input.Email.Trim();
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email))
         {
-            return false;
+            throw new WorkflowError("Username and email are required.", StatusCodes.Status400BadRequest);
         }
 
-        var existingByName = await accounts.ByName(username, cancellationToken);
-        var existingByEmail = await accounts.ByEmail(email, cancellationToken);
-        if (existingByName is not null || existingByEmail is not null)
+        if (await accounts.ByName(username, cancellationToken) is not null)
         {
-            return false;
+            throw new WorkflowError("Username is already taken.", StatusCodes.Status409Conflict);
+        }
+
+        if (await accounts.ByEmail(email, cancellationToken) is not null)
+        {
+            throw new WorkflowError("Email is already registered.", StatusCodes.Status409Conflict);
         }
 
         var account = new Account
@@ -62,7 +65,11 @@ internal sealed class AccountService(
             Disabled = false
         };
         Record(account, "Register");
-        return await accounts.CreateWithPassword(account, input.Password);
+        var failure = await accounts.CreateWithPassword(account, input.Password);
+        if (failure is not null)
+        {
+            throw new WorkflowError(failure, StatusCodes.Status400BadRequest);
+        }
     }
 
     public async Task<ForgotPasswordResponse> ForgotPassword(
@@ -81,25 +88,29 @@ internal sealed class AccountService(
         return new ForgotPasswordResponse(ForgotPasswordMessage, localToken);
     }
 
-    public async Task<bool> ResetPassword(
+    public async Task ResetPassword(
         ResetPasswordRequest input,
         CancellationToken cancellationToken = default)
     {
         var account = await accounts.ByEmail(input.Email.Trim(), cancellationToken);
         if (account is null || account.Disabled)
         {
-            return false;
+            throw new WorkflowError("Invalid reset token or email.", StatusCodes.Status400BadRequest);
         }
 
-        if (!await accounts.ResetPassword(account, input.Token, input.NewPassword))
+        var failure = await accounts.ResetPassword(account, input.Token, input.NewPassword);
+        if (failure is not null)
         {
-            return false;
+            throw new WorkflowError(failure, StatusCodes.Status400BadRequest);
         }
 
         account.RefreshDigest = null;
         account.SessionId = Guid.NewGuid();
         Record(account, "ResetPassword");
-        return await accounts.Update(account);
+        if (!await accounts.Update(account))
+        {
+            throw new WorkflowError("Account changed. Try again.", StatusCodes.Status409Conflict);
+        }
     }
 
     public async Task<SessionInfo?> Login(

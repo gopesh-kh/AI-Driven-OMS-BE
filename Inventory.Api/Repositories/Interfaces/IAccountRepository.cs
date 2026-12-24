@@ -10,10 +10,10 @@ internal interface IAccountRepository
     Task<Account?> ById(string id, CancellationToken cancellationToken = default);
     Task<bool> HasActiveSession(string accountId, Guid sessionId, CancellationToken cancellationToken = default);
     Task<object> List(CancellationToken cancellationToken = default);
-    Task<bool> CreateWithPassword(Account account, string password);
+    Task<string?> CreateWithPassword(Account account, string password);
     Task<bool> Verify(Account account, string password);
     Task<bool> Update(Account account);
     Task<string> GeneratePasswordResetToken(Account account);
-    Task<bool> ResetPassword(Account account, string token, string newPassword);
+    Task<string?> ResetPassword(Account account, string token, string newPassword);
     void Record(IdentityEvent entry);
 }
