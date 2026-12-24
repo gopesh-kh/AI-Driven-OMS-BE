@@ -1,3 +1,4 @@
+using Inventory.Api.Constants;
 using Inventory.Api.Dtos;
 using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Inventory.Api.Controllers;
 /// <summary>Authorized administration workflows.</summary>
 [ApiController]
 [Authorize]
-[Route("api/v1/administration")]
+[Route(ApiConstants.AdministrationRoute)]
 public sealed class AdministrationController(IAdministrationService service) : ControllerBase
 {
     /// <summary>List authorized warehouse hierarchy.</summary>

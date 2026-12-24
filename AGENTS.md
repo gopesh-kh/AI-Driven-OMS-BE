@@ -22,3 +22,12 @@ Apply the Scalability and reuse section of the shared skill before implementatio
 Apply the mandatory inventory persistence rules in the skill. Filter in SQL, prevent N+1, never hard delete, and maintain non-sensitive append-only audit history.
 Use modern stable C# syntax supported by .NET 10 and modern React with strict TypeScript. Prefer clear idioms and avoid preview features. Preserve save-driven development workflows.
 Use shadcn/ui and shared theme tokens for both modes, centralized copy and operation constants, RTK Query and React Router DOM. Controllers call services only. Services use repositories only. Maintain horizontal and vertical formatting. Never stage .agents, .cursor or HANDOFF.md. Read local context files when available. Day 1 native git push explicitly authorized with connector verification.
+
+## Confirmed project architecture and conventions
+
+- Use `Configurations/` (`IEntityTypeConfiguration<T>` via `ApplyConfigurationsFromAssembly`), feature-scoped `Constants/`, focused `Extensions/` (`ServiceCollectionRepositoryExtensions`, `ServiceCollectionServiceExtensions`, `ServiceCollectionSwaggerExtensions`), and `Middleware/` (`SecurityHeadersMiddleware`, safe `RequestLogMiddleware`).
+- Use `RouteOptions.LowercaseUrls = true`, `JsonStringEnumConverter`, System.Text.Json only, Kestrel `AddServerHeader = false`, HSTS/HTTPS redirection outside `Local`, and `FallbackPolicy = RequireAuthenticatedUser()` with explicit `[AllowAnonymous]` on public endpoints only.
+- Auth uses `username` (not `alias`), standard Login, Sign Up (default `Auditor`), Forgot Password, Reset Password, and Admin Role Management (no invitations). Return `409 Conflict` for duplicates and `400 Bad Request` with detailed validation errors.
+- Refresh cookies must use `HttpOnly`, `SameSite=Strict`, `Secure` (always outside `Local`), `IsEssential`, and scoped `Path=/api/v1/auth` for both append and delete.
+- Do not copy `rsg-api` anti-patterns: wildcard CORS with credentials, `Headers.Add`, bogus `Set-Cookie` headers, deprecated `X-XSS-Protection`, invalid CSP, Newtonsoft + System.Text.Json mixing, `BuildServiceProvider()` in `ConfigureServices`, or universal `CrudBaseController<T>` / `CrudBaseRepository<T>`.
+- Never stage or push `.agents`, `.cursor`, or `HANDOFF.md`.

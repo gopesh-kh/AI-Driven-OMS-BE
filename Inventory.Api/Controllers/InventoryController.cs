@@ -1,3 +1,4 @@
+using Inventory.Api.Constants;
 using Inventory.Api.Dtos;
 using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Inventory.Api.Controllers;
 /// <summary>Authorized inventory workflows.</summary>
 [ApiController]
 [Authorize]
-[Route("api/v1/inventory")]
+[Route(ApiConstants.InventoryRoute)]
 public sealed class InventoryController(IInventoryService service) : ControllerBase
 {
     /// <summary>Available units grouped by site and product, optionally at a UTC instant.</summary>

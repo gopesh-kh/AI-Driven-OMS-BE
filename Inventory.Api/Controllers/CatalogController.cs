@@ -1,3 +1,4 @@
+using Inventory.Api.Constants;
 using Inventory.Api.Dtos;
 using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Inventory.Api.Controllers;
 /// <summary>Authorized catalog workflows.</summary>
 [ApiController]
 [Authorize]
-[Route("api/v1/catalog")]
+[Route(ApiConstants.CatalogRoute)]
 public sealed class CatalogController(ICatalogService service) : ControllerBase
 {
     /// <summary>Search by product name or SKU.</summary>

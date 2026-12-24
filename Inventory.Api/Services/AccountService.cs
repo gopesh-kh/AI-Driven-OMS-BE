@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Inventory.Api.Constants;
 using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
@@ -151,7 +152,7 @@ internal sealed class AccountService(
             SameSite = SameSiteMode.Strict,
             Secure = !environment.IsEnvironment("Local") || context.Request.IsHttps,
             IsEssential = true,
-            Path = "/api/v1/auth",
+            Path = AuthConstants.AuthCookiePath,
             Expires = expires
         };
 

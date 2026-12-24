@@ -56,7 +56,7 @@ public static partial class Startup
             app.Configuration.GetValue<TimeSpan>("Logging:SlowRequestThreshold"));
         app.UseExceptionHandler();
 
-        if (app.Environment.IsEnvironment("Local"))
+        if(app.Environment.IsEnvironment("Local"))
         {
             app.UseSwagger();
             app.UseSwaggerUI(options =>

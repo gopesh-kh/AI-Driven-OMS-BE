@@ -1,3 +1,4 @@
+using Inventory.Api.Constants;
 using Inventory.Api.Dtos;
 using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Inventory.Api.Controllers;
 /// <summary>Reports whether the inventory API can reach its dependencies.</summary>
 [ApiController]
 [AllowAnonymous]
-[Route("api/v1/health")]
+[Route(ApiConstants.HealthRoute)]
 public sealed class HealthController(IHealthService service) : ControllerBase
 {
     /// <summary>Check SQL Server connectivity.</summary>

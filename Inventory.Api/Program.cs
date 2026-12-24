@@ -9,7 +9,8 @@ public partial class Program
         var builder = WebApplication.CreateBuilder(args);
         Startup.ConfigureServices(builder);
         await using var app = builder.Build();
-        if (args.Contains("--init-admin")) { await Helpers.Bootstrap.InitializeAsync(app); return; }
+        if(args.Contains("--init-admin"))
+        { await Helpers.Bootstrap.InitializeAsync(app); return; }
         Startup.Configure(app);
         await app.RunAsync();
     }

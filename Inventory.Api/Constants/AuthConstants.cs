@@ -5,7 +5,7 @@ internal static class AuthConstants
     internal const string Issuer = "Inventory.Api";
     internal const string Audience = "Inventory.UI";
     internal const string RefreshCookieName = "oms-refresh";
-    internal const string AuthCookiePath = "/api/v1/auth";
+    internal const string AuthCookiePath = $"/{ApiConstants.AuthRoute}";
     internal const string SubjectClaim = "sub";
     internal const string RoleClaim = "role";
     internal const string SessionIdClaim = "sid";

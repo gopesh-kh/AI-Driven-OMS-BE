@@ -33,7 +33,7 @@ internal static class IdentityRegistration
 
         // Process-local keys invalidate access tokens on restart. Shared deployments supply a signing key.
         var secret = builder.Configuration["Identity:SigningKey"];
-        if (builder.Environment.IsEnvironment("Main") && string.IsNullOrEmpty(secret))
+        if(builder.Environment.IsEnvironment("Main") && string.IsNullOrEmpty(secret))
         {
             throw new InvalidOperationException("Configure a signing key before production startup.");
         }
@@ -74,7 +74,7 @@ internal static class IdentityRegistration
                     var hasSession = Guid.TryParse(
                         validation.Principal?.FindFirst("sid")?.Value,
                         out var session);
-                    if (string.IsNullOrEmpty(subject)
+                    if(string.IsNullOrEmpty(subject)
                         || !hasSession
                         || !await accounts.HasActiveSession(
                             subject,
