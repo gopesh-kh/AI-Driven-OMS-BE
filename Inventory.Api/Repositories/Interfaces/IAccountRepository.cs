@@ -4,7 +4,7 @@ namespace Inventory.Api.Repositories.Interfaces;
 
 internal interface IAccountRepository
 {
-    Task<Account?> ByName(string alias, CancellationToken cancellationToken = default);
+    Task<Account?> ByName(string username, CancellationToken cancellationToken = default);
     Task<Account?> ByEmail(string email, CancellationToken cancellationToken = default);
     Task<Account?> BySession(string digest, CancellationToken cancellationToken = default);
     Task<Account?> ById(string id, CancellationToken cancellationToken = default);

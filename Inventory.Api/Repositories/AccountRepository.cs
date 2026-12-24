@@ -10,8 +10,8 @@ internal sealed class AccountRepository(
     UserManager<Account> users,
     SignInManager<Account> signIn) : IAccountRepository
 {
-    public Task<Account?> ByName(string alias, CancellationToken cancellationToken = default) =>
-        users.FindByNameAsync(alias);
+    public Task<Account?> ByName(string username, CancellationToken cancellationToken = default) =>
+        users.FindByNameAsync(username);
 
     public Task<Account?> ByEmail(string email, CancellationToken cancellationToken = default) =>
         users.FindByEmailAsync(email);

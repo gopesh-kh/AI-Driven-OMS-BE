@@ -30,18 +30,18 @@ public sealed class IdentityTests
         await database.Database.MigrateAsync();
 
         var root = "/api/v1/auth/";
-        var alias = "newuser";
+        var username = "newuser";
         var email = "newuser@example.test";
         var password = Guid.NewGuid().ToString("N") + "!Qa1";
         var nextPassword = Guid.NewGuid().ToString("N") + "!Qb2";
 
-        var signUp = await client.PostAsJsonAsync(root + "register", new { alias, email, password });
+        var signUp = await client.PostAsJsonAsync(root + "register", new { username, email, password });
         Assert.Equal(HttpStatusCode.NoContent, signUp.StatusCode);
 
-        var duplicateSignUp = await client.PostAsJsonAsync(root + "register", new { alias, email, password });
+        var duplicateSignUp = await client.PostAsJsonAsync(root + "register", new { username, email, password });
         Assert.Equal(HttpStatusCode.BadRequest, duplicateSignUp.StatusCode);
 
-        var login = await client.PostAsJsonAsync(root + "login", new { alias, password });
+        var login = await client.PostAsJsonAsync(root + "login", new { username, password });
         login.EnsureSuccessStatusCode();
         var session = await login.Content.ReadFromJsonAsync<SessionInfo>();
         Assert.Equal("Auditor", session!.Role);
@@ -70,9 +70,9 @@ public sealed class IdentityTests
 
         Assert.Equal(
             HttpStatusCode.Unauthorized,
-            (await client.PostAsJsonAsync(root + "login", new { alias, password })).StatusCode);
+            (await client.PostAsJsonAsync(root + "login", new { username, password })).StatusCode);
 
-        var secondLogin = await client.PostAsJsonAsync(root + "login", new { alias, password = nextPassword });
+        var secondLogin = await client.PostAsJsonAsync(root + "login", new { username, password = nextPassword });
         secondLogin.EnsureSuccessStatusCode();
 
         client.DefaultRequestHeaders.Remove("Cookie");

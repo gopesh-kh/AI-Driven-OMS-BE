@@ -2,14 +2,14 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Inventory.Api.Dtos;
 
-/// <summary>Alias and password for an existing account.</summary>
+/// <summary>Username and password for an existing account.</summary>
 public sealed record Credentials(
-    [Required, MaxLength(64)] string Alias,
+    [Required, MaxLength(64)] string Username,
     [Required, MaxLength(256)] string Password);
 
 /// <summary>Self-registration request for a new account (assigned the default read-only role until an administrator updates it).</summary>
 public sealed record SignUpRequest(
-    [Required, MaxLength(64)] string Alias,
+    [Required, MaxLength(64)] string Username,
     [Required, EmailAddress, MaxLength(256)] string Email,
     [Required, MaxLength(256)] string Password);
 

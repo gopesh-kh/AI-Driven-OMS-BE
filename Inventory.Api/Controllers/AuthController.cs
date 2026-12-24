@@ -18,7 +18,7 @@ public sealed class AuthController(IAccountService accounts) : ControllerBase
         CancellationToken cancellationToken) =>
         await accounts.Register(input, cancellationToken)
             ? NoContent()
-            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Check alias, email and password.");
+            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Check username, email and password.");
 
     /// <summary>Start a session and set an HTTP-only refresh cookie.</summary>
     [HttpPost("login")]

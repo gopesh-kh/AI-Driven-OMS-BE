@@ -39,14 +39,14 @@ internal sealed class AccountService(
         SignUpRequest input,
         CancellationToken cancellationToken = default)
     {
-        var alias = input.Alias.Trim();
+        var username = input.Username.Trim();
         var email = input.Email.Trim();
-        if (string.IsNullOrWhiteSpace(alias) || string.IsNullOrWhiteSpace(email))
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email))
         {
             return false;
         }
 
-        var existingByName = await accounts.ByName(alias, cancellationToken);
+        var existingByName = await accounts.ByName(username, cancellationToken);
         var existingByEmail = await accounts.ByEmail(email, cancellationToken);
         if (existingByName is not null || existingByEmail is not null)
         {
@@ -55,7 +55,7 @@ internal sealed class AccountService(
 
         var account = new Account
         {
-            UserName = alias,
+            UserName = username,
             Email = email,
             Access = AccessRole.Auditor,
             WarehouseId = null,
@@ -106,7 +106,7 @@ internal sealed class AccountService(
         Credentials input,
         CancellationToken cancellationToken = default)
     {
-        var account = await accounts.ByName(input.Alias.Trim(), cancellationToken);
+        var account = await accounts.ByName(input.Username.Trim(), cancellationToken);
         if (account is null || account.Disabled || account.PasswordHash is null)
         {
             return null;
