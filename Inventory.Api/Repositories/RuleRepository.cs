@@ -9,7 +9,7 @@ internal sealed class RuleRepository(
     IHttpContextAccessor accessor) : IRuleRepository
 {
     public async Task<object> ListRules(CancellationToken cancellationToken = default) =>
-        await context.Set<RuleDefinition>()
+        await context.RuleDefinitions
             .AsNoTracking()
             .OrderBy(rule => rule.Kind)
             .ThenByDescending(rule => rule.RuleVersion)
@@ -31,7 +31,7 @@ internal sealed class RuleRepository(
     public async Task<object> ListApprovals(
         ApprovalStatus? status,
         CancellationToken cancellationToken = default) =>
-        await context.Set<ApprovalRequest>()
+        await context.ApprovalRequests
             .AsNoTracking()
             .Where(item => status == null || item.Status == status)
             .OrderByDescending(item => item.CreatedAt)
@@ -57,7 +57,7 @@ internal sealed class RuleRepository(
     public Task<RuleDefinition?> FindActiveRule(
         RuleKind kind,
         CancellationToken cancellationToken = default) =>
-        context.Set<RuleDefinition>()
+        context.RuleDefinitions
             .Where(rule => rule.Kind == kind && rule.Active)
             .OrderByDescending(rule => rule.RuleVersion)
             .FirstOrDefaultAsync(cancellationToken);
@@ -65,7 +65,7 @@ internal sealed class RuleRepository(
     public Task<ApprovalRequest?> FindApproval(
         Guid id,
         CancellationToken cancellationToken = default) =>
-        context.Set<ApprovalRequest>().SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+        context.ApprovalRequests.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
 
     public void AddRule(RuleDefinition rule) => context.Add(rule);
 

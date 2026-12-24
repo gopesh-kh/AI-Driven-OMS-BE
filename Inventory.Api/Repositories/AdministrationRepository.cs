@@ -12,7 +12,7 @@ internal sealed class AdministrationRepository(
         Guid? warehouseFilter,
         CancellationToken cancellationToken = default)
     {
-        return await context.Set<Site>()
+        return await context.Sites
             .AsNoTracking()
             .Where(site => warehouseFilter == null || site.WarehouseId == warehouseFilter)
             .OrderBy(site => site.Name)
@@ -30,15 +30,15 @@ internal sealed class AdministrationRepository(
     }
 
     public Task<Site?> FindSite(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Site>().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
+        context.Sites.SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
 
     public Task<bool> HasChildSites(Guid siteId, CancellationToken cancellationToken = default) =>
-        context.Set<Site>()
+        context.Sites
             .AsNoTracking()
             .AnyAsync(child => child.ParentId == siteId, cancellationToken);
 
     public Task<bool> HasStockOnHand(Guid siteId, CancellationToken cancellationToken = default) =>
-        context.Set<Balance>()
+        context.Balances
             .AsNoTracking()
             .AnyAsync(row => row.SiteId == siteId && row.OnHand > 0, cancellationToken);
 

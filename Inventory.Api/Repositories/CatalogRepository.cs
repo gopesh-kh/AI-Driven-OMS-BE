@@ -12,7 +12,7 @@ internal sealed class CatalogRepository(
         string? search,
         CancellationToken cancellationToken = default)
     {
-        return await context.Set<Product>()
+        return await context.Products
             .AsNoTracking()
             .Where(product =>
                 search == null ||
@@ -34,16 +34,16 @@ internal sealed class CatalogRepository(
     }
 
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Product>().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
+        context.Products.SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
 
     public Task<Site?> FindSite(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Site>().AsNoTracking().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
+        context.Sites.AsNoTracking().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
 
     public Task<StockLimit?> FindLimit(
         Guid productId,
         Guid warehouseId,
         CancellationToken cancellationToken = default) =>
-        context.Set<StockLimit>().SingleOrDefaultAsync(
+        context.StockLimits.SingleOrDefaultAsync(
             item => item.ProductId == productId && item.WarehouseId == warehouseId,
             cancellationToken);
 

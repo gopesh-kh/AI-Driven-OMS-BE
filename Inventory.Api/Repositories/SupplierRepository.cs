@@ -11,7 +11,7 @@ internal sealed class SupplierRepository(
     public async Task<object> ListSuppliers(
         string? search,
         CancellationToken cancellationToken = default) =>
-        await context.Set<Supplier>()
+        await context.Suppliers
             .AsNoTracking()
             .Where(supplier =>
                 search == null ||
@@ -32,17 +32,17 @@ internal sealed class SupplierRepository(
             .ToListAsync(cancellationToken);
 
     public Task<Supplier?> FindSupplier(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Supplier>().SingleOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);
+        context.Suppliers.SingleOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);
 
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Product>().AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
+        context.Products.AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
 
     public async Task<object?> ResolveEffectivePrice(
         Guid supplierId,
         Guid productId,
         DateOnly asOfDate,
         CancellationToken cancellationToken = default) =>
-        await context.Set<SupplierPrice>()
+        await context.SupplierPrices
             .AsNoTracking()
             .Where(price =>
                 price.SupplierId == supplierId &&
@@ -65,7 +65,7 @@ internal sealed class SupplierRepository(
         Guid supplierId,
         CancellationToken cancellationToken = default)
     {
-        var summary = await context.Set<SupplierDeliveryMetric>()
+        var summary = await context.SupplierDeliveryMetrics
             .AsNoTracking()
             .Where(metric => metric.SupplierId == supplierId)
             .GroupBy(_ => 1)

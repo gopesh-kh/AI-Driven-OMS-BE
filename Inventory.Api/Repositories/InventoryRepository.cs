@@ -13,7 +13,7 @@ internal sealed class InventoryRepository(
         Guid? warehouseFilter,
         Guid? productId,
         DateTimeOffset? asOf) =>
-        context.Set<Movement>()
+        context.Movements
             .AsNoTracking()
             .Where(row =>
                 (warehouseFilter == null || row.WarehouseId == warehouseFilter) &&
@@ -68,21 +68,21 @@ internal sealed class InventoryRepository(
     }
 
     public Task<Site?> FindSite(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Site>().AsNoTracking().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
+        context.Sites.AsNoTracking().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
 
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Product>().AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
+        context.Products.AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
 
     public Task<Movement?> FindMovementByReference(
         Guid reference,
         CancellationToken cancellationToken = default) =>
-        context.Set<Movement>().SingleOrDefaultAsync(row => row.Reference == reference, cancellationToken);
+        context.Movements.SingleOrDefaultAsync(row => row.Reference == reference, cancellationToken);
 
     public Task<Balance?> FindBalance(
         Guid siteId,
         Guid productId,
         CancellationToken cancellationToken = default) =>
-        context.Set<Balance>().SingleOrDefaultAsync(
+        context.Balances.SingleOrDefaultAsync(
             row => row.SiteId == siteId && row.ProductId == productId,
             cancellationToken);
 

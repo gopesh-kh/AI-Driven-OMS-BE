@@ -11,7 +11,7 @@ internal sealed class PurchaseOrderRepository(
     public async Task<object> ListOrders(
         Guid? warehouseFilter,
         CancellationToken cancellationToken = default) =>
-        await context.Set<PurchaseOrder>()
+        await context.PurchaseOrders
             .AsNoTracking()
             .Where(order => warehouseFilter == null || order.WarehouseId == warehouseFilter)
             .OrderByDescending(order => order.CreatedAt)
@@ -39,23 +39,23 @@ internal sealed class PurchaseOrderRepository(
             .ToListAsync(cancellationToken);
 
     public Task<PurchaseOrder?> FindOrder(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<PurchaseOrder>().SingleOrDefaultAsync(order => order.Id == id, cancellationToken);
+        context.PurchaseOrders.SingleOrDefaultAsync(order => order.Id == id, cancellationToken);
 
     public Task<PurchaseOrder?> FindByReference(
         Guid reference,
         CancellationToken cancellationToken = default) =>
-        context.Set<PurchaseOrder>()
+        context.PurchaseOrders
             .AsNoTracking()
             .SingleOrDefaultAsync(order => order.RequestReference == reference, cancellationToken);
 
     public Task<Supplier?> FindSupplier(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Supplier>().AsNoTracking().SingleOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);
+        context.Suppliers.AsNoTracking().SingleOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);
 
     public Task<Site?> FindSite(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Site>().AsNoTracking().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
+        context.Sites.AsNoTracking().SingleOrDefaultAsync(site => site.Id == id, cancellationToken);
 
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>
-        context.Set<Product>().AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
+        context.Products.AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
 
     public void AddOrder(PurchaseOrder order) => context.Add(order);
 
