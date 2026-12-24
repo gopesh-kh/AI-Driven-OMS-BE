@@ -1,0 +1,28 @@
+meta {
+  name: PUT suppliers-id
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/suppliers/{{supplierId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Apex Logistics",
+    "contactName": "Priya Patel",
+    "contactEmail": "priya@apex.test",
+    "leadTimeDays": 4
+  }
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+}

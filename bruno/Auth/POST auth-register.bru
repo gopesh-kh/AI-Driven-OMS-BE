@@ -18,6 +18,10 @@ body:json {
   }
 }
 
+vars:pre-request {
+  username: gopesh.k
+}
+
 tests {
   test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));
 }

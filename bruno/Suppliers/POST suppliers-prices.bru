@@ -1,0 +1,28 @@
+meta {
+  name: POST suppliers-prices
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/suppliers/{{supplierId}}/prices
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "productId": "{{productId}}",
+    "unitPrice": 24.5,
+    "effectiveFrom": "2026-01-01",
+    "effectiveTo": null
+  }
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+}
