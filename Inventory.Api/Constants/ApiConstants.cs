@@ -9,4 +9,5 @@ internal static class ApiConstants
     internal const string AdministrationRoute = $"{RoutePrefix}/administration";
     internal const string CatalogRoute = $"{RoutePrefix}/catalog";
     internal const string InventoryRoute = $"{RoutePrefix}/inventory";
+    internal const string RulesRoute = $"{RoutePrefix}/rules";
 }

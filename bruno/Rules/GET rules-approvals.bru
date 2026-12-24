@@ -1,0 +1,19 @@
+meta {
+  name: GET rules-approvals
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/rules/approvals
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+}

@@ -1,0 +1,27 @@
+meta {
+  name: POST rules-approvals-decide
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/rules/approvals/{{approvalId}}/decide
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "approve": true,
+    "reason": "Reviewed and approved.",
+    "expectedRuleVersion": 1
+  }
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));
+}
