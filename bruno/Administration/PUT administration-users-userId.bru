@@ -1,0 +1,23 @@
+meta {
+  name: PUT administration-users-userId
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/{{apiVersion}}/administration/users/{{userId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {"role":"Auditor","disabled":false}
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));
+}

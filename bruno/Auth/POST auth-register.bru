@@ -1,0 +1,23 @@
+meta {
+  name: POST auth-register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "alias": "{{userAlias}}",
+    "email": "{{userEmail}}",
+    "password": "{{newPassword}}"
+  }
+}
+
+tests {
+  test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));
+}

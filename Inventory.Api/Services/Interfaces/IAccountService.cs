@@ -1,0 +1,25 @@
+using Inventory.Api.Dtos;
+
+namespace Inventory.Api.Services.Interfaces;
+
+/// <summary>Authentication, self-registration, password recovery and session rotation operations.</summary>
+public interface IAccountService
+{
+    /// <summary>Register a new account with the default read-only role.</summary>
+    Task<bool> Register(SignUpRequest input, CancellationToken cancellationToken = default);
+
+    /// <summary>Generate a password reset instruction for an active account email.</summary>
+    Task<ForgotPasswordResponse> ForgotPassword(ForgotPasswordRequest input, CancellationToken cancellationToken = default);
+
+    /// <summary>Reset an account password using a valid reset token.</summary>
+    Task<bool> ResetPassword(ResetPasswordRequest input, CancellationToken cancellationToken = default);
+
+    /// <summary>Validate credentials and issue a short-lived access token and refresh cookie.</summary>
+    Task<SessionInfo?> Login(Credentials input, CancellationToken cancellationToken = default);
+
+    /// <summary>Rotate an existing refresh cookie and issue a new access token.</summary>
+    Task<SessionInfo?> Refresh(string? token, CancellationToken cancellationToken = default);
+
+    /// <summary>Revoke the active session and clear the refresh cookie.</summary>
+    Task Logout(string? token, CancellationToken cancellationToken = default);
+}

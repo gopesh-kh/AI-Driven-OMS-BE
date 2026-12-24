@@ -1,0 +1,24 @@
+# Every new project chat
+
+Before your first substantive reply or task action, read the following files in full, relative to the directory containing this AGENTS.md. Do this automatically, including for questions and planning. Files already loaded in full in this session count.
+
+- HANDOFF.md
+- .agents/skills/dotnet-react-clean-code/SKILL.md
+
+Apply the skill throughout development. Use the handoff as context. Follow the current request and verify the working tree before resuming work. Do not start pending tasks or change files just because a chat opened. If a file is unavailable, identify the missing context. Keep HANDOFF.md current as work progresses.
+
+Read PLAN.md in this directory at the start of every chat, including planning sessions. The confirmed scope is AI-driven multi-warehouse inventory. Only implement when requested. Work module by module on local dev. Push only when the user explicitly requests it. Use the GitHub connector exclusively for pushes. Preserve individual commits and verify the destination branch and remote result. If the connector cannot publish the requested history, stop and explain the limitation before using any alternative. Update HANDOFF.md in each affected repository after every increment.
+Always use EF Core for database access. Generate migrations and snapshots only with the repository-local dotnet tool run dotnet-ef migrations add command. Never handwrite or edit migration code. Correct the model and regenerate unapplied changes with EF tools.
+- Keep output concise. Update HANDOFF.md before context runs low, at each module boundary and before switching agents. Include current branch, changes, commands and outcomes, blockers, push status and the next concrete action.
+- Wait for the user's Day 1 start command. That command activates the requested sequence for steps 1–8. Complete, test, commit and push each module on dev via the GitHub connector before proceeding. Never push setup separately without authorization. Report Day 1 results and wait for Day 2.
+- Separate backend Controllers, Services, Repositories, Dtos, Persistence and Helpers. Always use EF Core and generate migrations with the local EF tool. Never handwrite migrations. Separate React pages, components, hooks, services, helpers, theme and contracts.
+- Each backend controller requires a matching bruno folder and one request per operation before completion. Match Swagger verbs, routes, DTO bodies, parameters and headers. Use reusable environments, folder defaults, local secrets, token and ID capture, scenario sequencing, assertions, failure cases and docs where applicable. Compare coverage to OpenAPI, run safe requests locally and record results. Never commit credentials or run destructive requests on shared systems.
+
+## Required before implementation
+
+Before scaffolding, editing code or building, read and apply the full dotnet-react-clean-code skill, including its mandatory engineering checks and Clean Code chapters 1–10. Read PLAN.md and the relevant handoff. Identify applicable contracts, existing shared code and tests first. Enforce these rules throughout implementation and review the diff before committing.
+Keep each interface in its own file under the owning layer in Interfaces (interfaces in React). Keep implementations separate. Document public contracts and Swagger responses. Log only safe structured metadata, trace IDs, operation names, timings and failure types. Never log credentials, personal data, payloads, raw URLs, SQL or raw exception text.
+Apply the Scalability and reuse section of the shared skill before implementation. Extract duplicate logic in both stacks.
+Apply the mandatory inventory persistence rules in the skill. Filter in SQL, prevent N+1, never hard delete, and maintain non-sensitive append-only audit history.
+Use modern stable C# syntax supported by .NET 10 and modern React with strict TypeScript. Prefer clear idioms and avoid preview features. Preserve save-driven development workflows.
+Use shadcn/ui and shared theme tokens for both modes, centralized copy and operation constants, RTK Query and React Router DOM. Controllers call services only. Services use repositories only. Maintain horizontal and vertical formatting. Never stage .agents, .cursor or HANDOFF.md. Read local context files when available. Day 1 native git push explicitly authorized with connector verification.
