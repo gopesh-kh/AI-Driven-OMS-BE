@@ -1,4 +1,5 @@
 using Inventory.Api.Helpers;
+using Inventory.Api.Persistence;
 using Inventory.Api.Services;
 using Inventory.Api.Services.Interfaces;
 
@@ -21,6 +22,7 @@ internal static class ServiceCollectionServiceExtensions
         services.AddScoped<IInsightsService, InsightsService>();
         services.AddScoped<IAiService, AiService>();
         services.AddScoped<IHealthService, HealthService>();
+        services.AddHostedService<DatabaseWarmupService>();
         return services;
     }
 }
