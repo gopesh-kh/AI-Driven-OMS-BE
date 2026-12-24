@@ -16,6 +16,12 @@ public static partial class Startup
             .Filter.ByIncludingOnly(Serilog.Filters.Matching.FromSource("Inventory.Api"))
             .CreateLogger(), dispose: true);
 
+        builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+        builder.Services.AddHsts(options =>
+        {
+            options.MaxAge = TimeSpan.FromDays(365);
+            options.IncludeSubDomains = true;
+        });
         builder.Services.AddInventory(builder.Configuration);
         builder.AddAccounts();
         builder.Services.AddProblemDetails();
@@ -32,6 +38,7 @@ public static partial class Startup
     {
         app.Lifetime.ApplicationStarted.Register(
             () => Started(app.Logger, app.Environment.EnvironmentName));
+        app.UseMiddleware<Middleware.SecurityHeadersMiddleware>();
         app.UseRouting();
         app.UseMiddleware<Middleware.RequestLogMiddleware>(
             app.Configuration.GetValue<TimeSpan>("Logging:SlowRequestThreshold"));
@@ -40,6 +47,11 @@ public static partial class Startup
         {
             app.UseSwagger();
             app.UseSwaggerUI();
+        }
+        else
+        {
+            app.UseHsts();
+            app.UseHttpsRedirection();
         }
 
         app.UseAuthentication();

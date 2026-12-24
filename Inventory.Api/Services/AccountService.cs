@@ -144,6 +144,17 @@ internal sealed class AccountService(
         return await Issue(account, "Refresh");
     }
 
+    private CookieOptions BuildRefreshCookieOptions(HttpContext context, DateTimeOffset? expires = null) =>
+        new()
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Strict,
+            Secure = !environment.IsEnvironment("Local") || context.Request.IsHttps,
+            IsEssential = true,
+            Path = "/api/v1/auth",
+            Expires = expires
+        };
+
     public async Task Logout(string? token, CancellationToken cancellationToken = default)
     {
         var account = await Resolve(token, cancellationToken);
@@ -155,9 +166,8 @@ internal sealed class AccountService(
             await accounts.Update(account);
         }
 
-        accessor.HttpContext!.Response.Cookies.Delete(
-            CookieName,
-            new CookieOptions { Path = "/api/v1/auth" });
+        var context = accessor.HttpContext!;
+        context.Response.Cookies.Delete(CookieName, BuildRefreshCookieOptions(context));
     }
 
     private async Task<Account?> Resolve(string? token, CancellationToken cancellationToken)
@@ -207,14 +217,7 @@ internal sealed class AccountService(
         context.Response.Cookies.Append(
             CookieName,
             secret,
-            new CookieOptions
-            {
-                HttpOnly = true,
-                SameSite = SameSiteMode.Strict,
-                Secure = context.Request.IsHttps,
-                Path = "/api/v1/auth",
-                Expires = account.RefreshExpiry
-            });
+            BuildRefreshCookieOptions(context, account.RefreshExpiry));
         return new SessionInfo(jwt, account.Access.ToString(), account.WarehouseId);
     }
 }
