@@ -19,4 +19,5 @@ internal static class ApiConstants
     internal const string DashboardRoute = $"{RoutePrefix}/dashboard";
     internal const string AuditRoute = $"{RoutePrefix}/audit";
     internal const string ReportsRoute = $"{RoutePrefix}/reports";
+    internal const string AiRoute = $"{RoutePrefix}/ai";
 }
