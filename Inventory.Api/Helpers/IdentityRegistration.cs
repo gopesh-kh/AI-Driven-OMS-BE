@@ -1,9 +1,11 @@
 using System.Security.Cryptography;
+using Inventory.Api.Constants;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Inventory.Api.Services;
 using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -12,8 +14,8 @@ namespace Inventory.Api.Helpers;
 
 internal static class IdentityRegistration
 {
-    internal const string Issuer = "Inventory.Api";
-    internal const string Audience = "Inventory.UI";
+    internal const string Issuer = AuthConstants.Issuer;
+    internal const string Audience = AuthConstants.Audience;
 
     internal static void AddAccounts(this WebApplicationBuilder builder)
     {
@@ -22,7 +24,7 @@ internal static class IdentityRegistration
             options.UseSqlServer(builder.Configuration.GetConnectionString("Accounts")));
         services.AddIdentityCore<Account>(options =>
             {
-                options.Password.RequiredLength = 12;
+                options.Password.RequiredLength = AuthConstants.MinimumPasswordLength;
                 options.User.RequireUniqueEmail = true;
             })
             .AddEntityFrameworkStores<AccountsContext>()
@@ -42,7 +44,12 @@ internal static class IdentityRegistration
         var key = new SymmetricSecurityKey(keyBytes);
         services.AddSingleton(key);
         services.AddScoped<IAccountService, AccountService>();
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
         {
             options.MapInboundClaims = false;

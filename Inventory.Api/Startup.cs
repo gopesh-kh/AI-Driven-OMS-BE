@@ -1,4 +1,8 @@
+using System.Text.Json.Serialization;
+using Inventory.Api.Constants;
+using Inventory.Api.Extensions;
 using Inventory.Api.Helpers;
+using Inventory.Api.Middleware;
 using Serilog;
 
 namespace Inventory.Api;
@@ -9,6 +13,7 @@ public static partial class Startup
     /// <summary>Registers application dependencies and OpenAPI documentation.</summary>
     public static void ConfigureServices(WebApplicationBuilder builder)
     {
+        builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
         builder.Logging.ClearProviders();
         builder.Logging.AddSerilog(new LoggerConfiguration()
             .ReadFrom.Configuration(builder.Configuration)
@@ -16,21 +21,25 @@ public static partial class Startup
             .Filter.ByIncludingOnly(Serilog.Filters.Matching.FromSource("Inventory.Api"))
             .CreateLogger(), dispose: true);
 
-        builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
         builder.Services.AddHsts(options =>
         {
             options.MaxAge = TimeSpan.FromDays(365);
             options.IncludeSubDomains = true;
         });
-        builder.Services.AddInventory(builder.Configuration);
+
+        builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
+        builder.Services
+            .RegisterInventoryPersistence(builder.Configuration)
+            .RegisterRepositories()
+            .RegisterServices()
+            .RegisterSwagger();
+
         builder.AddAccounts();
         builder.Services.AddProblemDetails();
-        builder.Services.AddScoped<Scope>();
-        builder.Services.AddControllers(options => options.Filters.Add<WorkflowFilter>());
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen(options => options.IncludeXmlComments(
-            Path.ChangeExtension(typeof(Startup).Assembly.Location, ".xml"),
-            includeControllerXmlComments: true));
+        builder.Services
+            .AddControllers(options => options.Filters.Add<WorkflowFilter>())
+            .AddJsonOptions(options =>
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
     }
 
     /// <summary>Wraps handled failures in the same diagnostic scope as successes.</summary>
@@ -38,15 +47,21 @@ public static partial class Startup
     {
         app.Lifetime.ApplicationStarted.Register(
             () => Started(app.Logger, app.Environment.EnvironmentName));
-        app.UseMiddleware<Middleware.SecurityHeadersMiddleware>();
+
+        app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseRouting();
-        app.UseMiddleware<Middleware.RequestLogMiddleware>(
+        app.UseMiddleware<RequestLogMiddleware>(
             app.Configuration.GetValue<TimeSpan>("Logging:SlowRequestThreshold"));
         app.UseExceptionHandler();
+
         if (app.Environment.IsEnvironment("Local"))
         {
             app.UseSwagger();
-            app.UseSwaggerUI();
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint(SwaggerConstants.Endpoint, SwaggerConstants.Title);
+                options.DisplayRequestDuration();
+            });
         }
         else
         {

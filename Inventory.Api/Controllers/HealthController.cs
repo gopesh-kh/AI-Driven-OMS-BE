@@ -1,11 +1,13 @@
 using Inventory.Api.Dtos;
 using Inventory.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Inventory.Api.Controllers;
 
 /// <summary>Reports whether the inventory API can reach its dependencies.</summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api/v1/health")]
 public sealed class HealthController(IHealthService service) : ControllerBase
 {

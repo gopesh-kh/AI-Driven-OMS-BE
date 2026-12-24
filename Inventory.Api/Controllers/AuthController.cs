@@ -1,12 +1,14 @@
 using Inventory.Api.Dtos;
 using Inventory.Api.Services;
 using Inventory.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Inventory.Api.Controllers;
 
 /// <summary>Authentication, self-registration, password recovery and rotating browser sessions.</summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api/v1/auth")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class AuthController(IAccountService accounts) : ControllerBase
