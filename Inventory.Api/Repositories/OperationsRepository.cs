@@ -1,3 +1,4 @@
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,6 @@ internal sealed class OperationsRepository(
                 row.SourceWarehouseId == warehouseFilter ||
                 row.DestinationWarehouseId == warehouseFilter)
             .OrderByDescending(row => row.CreatedAt)
-            .Take(200)
             .Select(row => new
             {
                 row.Id,
@@ -32,7 +32,7 @@ internal sealed class OperationsRepository(
                 Status = row.Status.ToString(),
                 row.RequestReference
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<TransferOrder?> FindTransfer(Guid id, CancellationToken cancellationToken = default) =>
         context.TransferOrders.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
@@ -50,9 +50,8 @@ internal sealed class OperationsRepository(
         await context.Customers
             .AsNoTracking()
             .OrderBy(row => row.Name)
-            .Take(200)
             .Select(row => new { row.Id, row.Name, row.Email, row.CreditLimit, row.Active })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<Customer?> FindCustomer(Guid id, CancellationToken cancellationToken = default) =>
         context.Customers.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
@@ -66,7 +65,6 @@ internal sealed class OperationsRepository(
             .AsNoTracking()
             .Where(row => warehouseFilter == null || row.WarehouseId == warehouseFilter)
             .OrderByDescending(row => row.CreatedAt)
-            .Take(200)
             .Select(row => new
             {
                 row.Id,
@@ -81,7 +79,7 @@ internal sealed class OperationsRepository(
                 Status = row.Status.ToString(),
                 row.RequestReference
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<SalesOrder?> FindOrder(Guid id, CancellationToken cancellationToken = default) =>
         context.SalesOrders.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
@@ -102,7 +100,6 @@ internal sealed class OperationsRepository(
             .AsNoTracking()
             .Where(row => warehouseFilter == null || row.WarehouseId == warehouseFilter)
             .OrderByDescending(row => row.CreatedAt)
-            .Take(200)
             .Select(row => new
             {
                 row.Id,
@@ -115,7 +112,7 @@ internal sealed class OperationsRepository(
                 Status = row.Status.ToString(),
                 row.RequestReference
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<CycleCount?> FindCount(Guid id, CancellationToken cancellationToken = default) =>
         context.CycleCounts.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);

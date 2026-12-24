@@ -1,3 +1,4 @@
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,6 @@ internal sealed class SupplierRepository(
                 supplier.ContactName.Contains(search))
             .OrderBy(supplier => supplier.Name)
             .ThenBy(supplier => supplier.Id)
-            .Take(200)
             .Select(supplier => new
             {
                 supplier.Id,
@@ -29,7 +29,7 @@ internal sealed class SupplierRepository(
                 supplier.LeadTimeDays,
                 supplier.Active
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<Supplier?> FindSupplier(Guid id, CancellationToken cancellationToken = default) =>
         context.Suppliers.SingleOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);

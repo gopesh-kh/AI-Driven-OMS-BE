@@ -1,3 +1,4 @@
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,6 @@ internal sealed class AdministrationRepository(
             .Where(site => warehouseFilter == null || site.WarehouseId == warehouseFilter)
             .OrderBy(site => site.Name)
             .ThenBy(site => site.Id)
-            .Take(200)
             .Select(site => new
             {
                 site.Id,
@@ -26,7 +26,7 @@ internal sealed class AdministrationRepository(
                 site.ParentId,
                 site.WarehouseId
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
     }
 
     public Task<Site?> FindSite(Guid id, CancellationToken cancellationToken = default) =>

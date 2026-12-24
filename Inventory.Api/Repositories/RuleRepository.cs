@@ -1,3 +1,4 @@
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,6 @@ internal sealed class RuleRepository(
             .AsNoTracking()
             .OrderBy(rule => rule.Kind)
             .ThenByDescending(rule => rule.RuleVersion)
-            .Take(200)
             .Select(rule => new
             {
                 rule.Id,
@@ -26,7 +26,7 @@ internal sealed class RuleRepository(
                 rule.CreatedAt,
                 rule.CreatedBy
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public async Task<object> ListApprovals(
         ApprovalStatus? status,
@@ -36,7 +36,6 @@ internal sealed class RuleRepository(
             .Where(item => status == null || item.Status == status)
             .OrderByDescending(item => item.CreatedAt)
             .ThenBy(item => item.Id)
-            .Take(200)
             .Select(item => new
             {
                 item.Id,
@@ -52,7 +51,7 @@ internal sealed class RuleRepository(
                 item.DecidedAt,
                 item.CreatedAt
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<RuleDefinition?> FindActiveRule(
         RuleKind kind,

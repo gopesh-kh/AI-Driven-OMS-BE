@@ -1,3 +1,4 @@
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,6 @@ internal sealed class PurchaseOrderRepository(
             .Where(order => warehouseFilter == null || order.WarehouseId == warehouseFilter)
             .OrderByDescending(order => order.CreatedAt)
             .ThenBy(order => order.Id)
-            .Take(200)
             .Select(order => new
             {
                 order.Id,
@@ -36,7 +36,7 @@ internal sealed class PurchaseOrderRepository(
                 order.ApprovedAt,
                 order.SentAt
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<PurchaseOrder?> FindOrder(Guid id, CancellationToken cancellationToken = default) =>
         context.PurchaseOrders.SingleOrDefaultAsync(order => order.Id == id, cancellationToken);

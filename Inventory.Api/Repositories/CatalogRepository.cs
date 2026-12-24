@@ -1,3 +1,4 @@
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +21,6 @@ internal sealed class CatalogRepository(
                 product.Sku.Contains(search))
             .OrderBy(product => product.Sku)
             .ThenBy(product => product.Id)
-            .Take(150)
             .Select(product => new
             {
                 product.Id,
@@ -30,7 +30,7 @@ internal sealed class CatalogRepository(
                 product.Unit,
                 product.Price
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
     }
 
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>

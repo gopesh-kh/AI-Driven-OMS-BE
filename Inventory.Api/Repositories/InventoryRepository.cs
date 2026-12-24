@@ -1,4 +1,5 @@
 using System.Data;
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -39,8 +40,7 @@ internal sealed class InventoryRepository(
             })
             .OrderBy(row => row.SiteId)
             .ThenBy(row => row.ProductId)
-            .Take(200)
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
     }
 
     public async Task<object> ListLedger(
@@ -51,7 +51,6 @@ internal sealed class InventoryRepository(
         return await ScopedMovements(warehouseFilter, productId, null)
             .OrderByDescending(row => row.CreatedAt)
             .ThenBy(row => row.Id)
-            .Take(200)
             .Select(row => new
             {
                 row.ProductId,
@@ -64,7 +63,7 @@ internal sealed class InventoryRepository(
                 row.CreatedAt,
                 row.CreatedBy
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
     }
 
     public Task<Site?> FindSite(Guid id, CancellationToken cancellationToken = default) =>

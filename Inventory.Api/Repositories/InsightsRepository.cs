@@ -1,11 +1,14 @@
 using Inventory.Api.Dtos;
+using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Api.Repositories;
 
-internal sealed class InsightsRepository(InventoryContext context) : IInsightsRepository
+internal sealed class InsightsRepository(
+    InventoryContext context,
+    IHttpContextAccessor accessor) : IInsightsRepository
 {
     public async Task<DashboardSummary> GetDashboardAsync(
         Guid? warehouseFilter,
@@ -72,7 +75,6 @@ internal sealed class InsightsRepository(InventoryContext context) : IInsightsRe
             .AsNoTracking()
             .Where(entry => entity == null || entry.Entity == entity)
             .OrderByDescending(entry => entry.At)
-            .Take(200)
             .Select(entry => new
             {
                 entry.Id,
@@ -83,7 +85,7 @@ internal sealed class InsightsRepository(InventoryContext context) : IInsightsRe
                 entry.TraceId,
                 entry.At
             })
-            .ToListAsync(cancellationToken);
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public async Task<List<ValuationReportRow>> GetValuationReportAsync(
         Guid? warehouseFilter,
