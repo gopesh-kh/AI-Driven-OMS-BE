@@ -1,3 +1,4 @@
+using System.Globalization;
 using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Repositories.Interfaces;
@@ -53,6 +54,7 @@ internal sealed class AiService(
 
         var summary = await insightsRepository.GetDashboardAsync(scope.Warehouse, cancellationToken);
         var valuationRows = await insightsRepository.GetValuationReportAsync(scope.Warehouse, cancellationToken);
+        var culture = CultureInfo.InvariantCulture;
 
         return intent switch
         {
@@ -61,9 +63,9 @@ internal sealed class AiService(
                 LocalFallbackSource,
                 $"There are {summary.PendingApprovals} pending approval requests and {summary.OpenPurchaseOrders} open purchase orders awaiting action.",
                 [
-                    new AiInsightItem("Pending approvals", summary.PendingApprovals.ToString(), "Review in Approval queue"),
-                    new AiInsightItem("Open purchase orders", summary.OpenPurchaseOrders.ToString(), "Includes Draft, Submitted, Approved, Sent, and PartiallyReceived"),
-                    new AiInsightItem("In-transit transfers", summary.InTransitTransfers.ToString(), "Transfers currently moving between warehouses")
+                    new AiInsightItem("Pending approvals", summary.PendingApprovals.ToString(culture), "Review in Approval queue"),
+                    new AiInsightItem("Open purchase orders", summary.OpenPurchaseOrders.ToString(culture), "Includes Draft, Submitted, Approved, Sent, and PartiallyReceived"),
+                    new AiInsightItem("In-transit transfers", summary.InTransitTransfers.ToString(culture), "Transfers currently moving between warehouses")
                 ]),
             "stock-valuation" => new AiAskResponse(
                 intent,
@@ -94,19 +96,19 @@ internal sealed class AiService(
                 LocalFallbackSource,
                 $"You currently have {summary.OpenPurchaseOrders} open purchase orders and {summary.OpenSalesOrders} open sales orders across {summary.ActiveSuppliers} active suppliers.",
                 [
-                    new AiInsightItem("Open purchase orders", summary.OpenPurchaseOrders.ToString(), "Manage lifecycle in Purchase orders"),
-                    new AiInsightItem("Open sales orders", summary.OpenSalesOrders.ToString(), "Tracked for reservation and shipment"),
-                    new AiInsightItem("Active suppliers", summary.ActiveSuppliers.ToString(), "Available for replenishment")
+                    new AiInsightItem("Open purchase orders", summary.OpenPurchaseOrders.ToString(culture), "Manage lifecycle in Purchase orders"),
+                    new AiInsightItem("Open sales orders", summary.OpenSalesOrders.ToString(culture), "Tracked for reservation and shipment"),
+                    new AiInsightItem("Active suppliers", summary.ActiveSuppliers.ToString(culture), "Available for replenishment")
                 ]),
             _ => new AiAskResponse(
                 intent,
                 LocalFallbackSource,
                 $"Inventory overview: {summary.ActiveProducts} active SKUs, {summary.TotalOnHand} units on hand ({summary.TotalAvailable} available), {summary.OpenPurchaseOrders} open purchase orders, and {summary.PendingApprovals} pending approvals.",
                 [
-                    new AiInsightItem("On-hand units", summary.TotalOnHand.ToString(), "Total physical stock"),
-                    new AiInsightItem("Available units", summary.TotalAvailable.ToString(), "Ready for orders or transfers"),
-                    new AiInsightItem("Pending approvals", summary.PendingApprovals.ToString(), "Needs administrator decision"),
-                    new AiInsightItem("Active SKUs", summary.ActiveProducts.ToString(), "Tracked in catalog")
+                    new AiInsightItem("On-hand units", summary.TotalOnHand.ToString(culture), "Total physical stock"),
+                    new AiInsightItem("Available units", summary.TotalAvailable.ToString(culture), "Ready for orders or transfers"),
+                    new AiInsightItem("Pending approvals", summary.PendingApprovals.ToString(culture), "Needs administrator decision"),
+                    new AiInsightItem("Active SKUs", summary.ActiveProducts.ToString(culture), "Tracked in catalog")
                 ])
         };
     }
