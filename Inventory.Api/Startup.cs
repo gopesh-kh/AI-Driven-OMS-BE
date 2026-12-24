@@ -17,8 +17,10 @@ public static partial class Startup
         builder.Logging.ClearProviders();
         builder.Logging.AddSerilog(new LoggerConfiguration()
             .ReadFrom.Configuration(builder.Configuration)
-            // Framework request logs may include raw query strings and credentials.
-            .Filter.ByIncludingOnly(Serilog.Filters.Matching.FromSource("Inventory.Api"))
+            // Keep application logs and hosting lifetime events while suppressing raw HTTP/SQL traffic.
+            .Filter.ByIncludingOnly(logEvent =>
+                Serilog.Filters.Matching.FromSource("Inventory.Api")(logEvent)
+                || Serilog.Filters.Matching.FromSource("Microsoft.Hosting.Lifetime")(logEvent))
             .CreateLogger(), dispose: true);
 
         builder.Services.AddHsts(options =>
