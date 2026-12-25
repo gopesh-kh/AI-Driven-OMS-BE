@@ -8,7 +8,6 @@ namespace Inventory.Api.Repositories;
 
 internal sealed class OperationsRepository(
     InventoryContext context,
-    ContactProtection protection,
     IHttpContextAccessor accessor) : IOperationsRepository
 {
     public async Task<IEnumerable<TransferView>> ListTransfers(
@@ -48,26 +47,17 @@ internal sealed class OperationsRepository(
 
     public void AddTransfer(TransferOrder transfer) => context.Add(transfer);
 
-    public async Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default)
-    {
-        var page = await context.Customers
+    public async Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default) =>
+        await context.Customers
             .AsNoTracking()
-            .OrderBy(row => row.Id)
-            .Select(row => new { row.Id, row.ProtectedContact, row.CreditLimit, row.Active })
-            .ToPagedListAsync(accessor, cancellationToken);
-        var user = accessor.HttpContext!.User;
-        var allowed = user.IsInRole(nameof(AccessRole.Administrator)) || user.IsInRole(nameof(AccessRole.SalesExecutive));
-        return page.Select(row =>
-        {
-            var contact = allowed ? protection.Read(row.Id, row.ProtectedContact) : null;
-            return new CustomerView(
+            .OrderBy(row => row.Name)
+            .Select(row => new CustomerView(
                 row.Id,
-                contact?.Name,
-                contact?.Email,
+                row.Name,
+                row.Email,
                 row.CreditLimit,
-                row.Active);
-        }).ToArray();
-    }
+                row.Active))
+            .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<Customer?> FindCustomer(Guid id, CancellationToken cancellationToken = default) =>
         context.Customers.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);

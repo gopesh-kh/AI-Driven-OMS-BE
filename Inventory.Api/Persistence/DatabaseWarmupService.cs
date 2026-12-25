@@ -29,11 +29,6 @@ internal sealed partial class DatabaseWarmupService(
             {
                 _ = inventory.Model;
                 _ = await inventory.Sites.AsNoTracking().Select(site => site.Id).Take(1).ToListAsync(stoppingToken);
-                var migration = scope.ServiceProvider.GetService<Repositories.ContactMigration>();
-                if(migration is not null)
-                {
-                    await migration.RunAsync();
-                }
             }
 
             WarmupCompleted(logger, watch.ElapsedMilliseconds);

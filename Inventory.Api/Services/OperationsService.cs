@@ -9,7 +9,6 @@ namespace Inventory.Api.Services;
 internal sealed class OperationsService(
     IOperationsRepository repository,
     IInventoryService inventory,
-    ContactProtection protection,
     Scope scope) : IOperationsService
 {
     internal static bool IsSameSite(Guid sourceId, Guid destinationId) => sourceId == destinationId;
@@ -186,7 +185,8 @@ internal sealed class OperationsService(
         var customer = await repository.FindCustomer(id, cancellationToken);
         if (customer is null) return Result.Fail("Customer unavailable.", StatusCodes.Status404NotFound);
 
-        protection.Set(customer, input.Name, input.Email);
+        customer.Name = input.Name.Trim();
+        customer.Email = input.Email.Trim();
         customer.CreditLimit = decimal.Round(input.CreditLimit, 2);
         await repository.Save(cancellationToken);
         return Result.Ok();
@@ -202,7 +202,8 @@ internal sealed class OperationsService(
             Email = input.Email.Trim(),
             CreditLimit = decimal.Round(input.CreditLimit, 2)
         };
-        protection.Set(customer, input.Name, input.Email);
+        customer.Name = input.Name.Trim();
+        customer.Email = input.Email.Trim();
         repository.AddCustomer(customer);
         await repository.Save(cancellationToken);
         return Result.Ok<Guid>(customer.Id);

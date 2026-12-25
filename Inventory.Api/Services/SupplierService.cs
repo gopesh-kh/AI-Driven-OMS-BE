@@ -6,7 +6,7 @@ using Inventory.Api.Services.Interfaces;
 
 namespace Inventory.Api.Services;
 
-internal sealed class SupplierService(ISupplierRepository repository, ContactProtection protection) : ISupplierService
+internal sealed class SupplierService(ISupplierRepository repository) : ISupplierService
 {
     internal static SupplierScorecard ComputeScorecard(
         Guid supplierId,
@@ -44,7 +44,8 @@ internal sealed class SupplierService(ISupplierRepository repository, ContactPro
             };
 
         supplier.Name = Lookup.Name(input.Name);
-        protection.Set(supplier, Lookup.Name(input.ContactName), input.ContactEmail);
+        supplier.ContactName = Lookup.Name(input.ContactName);
+        supplier.ContactEmail = input.ContactEmail.Trim();
         supplier.LeadTimeDays = input.LeadTimeDays;
 
         if (!id.HasValue)

@@ -17,8 +17,6 @@ internal static class ServiceCollectionServiceExtensions
         services.AddHttpContextAccessor();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<Scope>();
-        services.AddSingleton<ContactProtection>();
-        services.AddScoped<Repositories.ContactMigration>();
         services.AddScoped<IAdministrationService, AdministrationService>();
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IInventoryService, InventoryService>();

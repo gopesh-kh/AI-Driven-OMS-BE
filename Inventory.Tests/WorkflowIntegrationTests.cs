@@ -128,9 +128,8 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         var customer = await Create("customers", new CustomerInput("Fixture", "fixture@example.test", 100));
         using var scope = factory.Services.CreateScope();
         var stored = await scope.ServiceProvider.GetRequiredService<InventoryContext>().Customers.SingleAsync();
-        Assert.Empty(stored.Name);
-        Assert.DoesNotContain("@", stored.Email);
-        Assert.DoesNotContain("fixture@example.test", stored.ProtectedContact!);
+        Assert.Equal("Fixture", stored.Name);
+        Assert.Equal("fixture@example.test", stored.Email);
         Assert.Contains("fixture@example.test", await client.GetStringAsync("customers"));
         var duplicate = await client.PostAsJsonAsync("customers", new CustomerInput("Other", "FIXTURE@example.test", 100));
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
@@ -327,24 +326,6 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         var csv = await client.GetStringAsync("reports/valuation/export");
         Assert.Contains("\"'=42\"", csv);
         Assert.Equal(502, csv.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
-    }
-
-    [Fact]
-    public async Task ContactBackfillIsRepeatableAndProtectsLegacyValues()
-    {
-        using var scope = factory.Services.CreateScope();
-        var database = scope.ServiceProvider.GetRequiredService<InventoryContext>();
-        using var audit = new Inventory.Api.Helpers.OfflineAuditScope(scope.ServiceProvider, "contact-fixture");
-        database.Suppliers.Add(new Supplier { Name = "Example", ContactName = "Buyer", ContactEmail = "buyer@example.test" });
-        await database.SaveChangesAsync();
-        var migration = scope.ServiceProvider.GetRequiredService<Inventory.Api.Repositories.ContactMigration>();
-        await migration.RunAsync();
-        await migration.RunAsync();
-        var supplier = await database.Suppliers.AsNoTracking().SingleAsync();
-        Assert.Empty(supplier.ContactName);
-        Assert.Empty(supplier.ContactEmail);
-        Assert.NotNull(supplier.ProtectedContact);
-        Assert.Contains("buyer@example.test", await client.GetStringAsync("suppliers"));
     }
 
     [Fact]

@@ -8,42 +8,28 @@ namespace Inventory.Api.Repositories;
 
 internal sealed class SupplierRepository(
     InventoryContext context,
-    ContactProtection protection,
     IHttpContextAccessor accessor) : ISupplierRepository
 {
     public async Task<IEnumerable<SupplierView>> ListSuppliers(
         string? search,
         CancellationToken cancellationToken = default)
     {
-        var page = await context.Suppliers
+        return await context.Suppliers
             .AsNoTracking()
             .Where(supplier =>
                 search == null ||
-                supplier.Name.Contains(search))
+                supplier.Name.Contains(search) ||
+                supplier.ContactName.Contains(search))
             .OrderBy(supplier => supplier.Name)
             .ThenBy(supplier => supplier.Id)
-            .Select(supplier => new
-            {
+            .Select(supplier => new SupplierView(
                 supplier.Id,
                 supplier.Name,
-                supplier.ProtectedContact,
+                supplier.ContactName,
+                supplier.ContactEmail,
                 supplier.LeadTimeDays,
-                supplier.Active
-            })
+                supplier.Active))
             .ToPagedListAsync(accessor, cancellationToken);
-        var user = accessor.HttpContext!.User;
-        var allowed = user.IsInRole(nameof(AccessRole.Administrator)) || user.IsInRole(nameof(AccessRole.ProcurementOfficer));
-        return page.Select(row =>
-        {
-            var contact = allowed ? protection.Read(row.Id, row.ProtectedContact) : null;
-            return new SupplierView(
-                row.Id,
-                row.Name,
-                contact?.Name,
-                contact?.Email,
-                row.LeadTimeDays,
-                row.Active);
-        }).ToArray();
     }
 
     public Task<Supplier?> FindSupplier(Guid id, CancellationToken cancellationToken = default) =>
