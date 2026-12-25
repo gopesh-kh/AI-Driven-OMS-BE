@@ -18,13 +18,18 @@ internal sealed partial class AiService(
 
     internal const string LocalFallbackSource = "local-rule-engine";
 
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"\b(delete|update|create|drop|remove|approve|reject|cancel|modify|insert|truncate|overwrite|adjust|reserve|dispatch)\b")]
+    private static partial System.Text.RegularExpressions.Regex WriteCommand();
+
     internal static string DetectIntent(string question)
     {
         var normalized = question.Trim().ToLowerInvariant();
-        if (normalized.Contains("delete") || normalized.Contains("update") || normalized.Contains("create") || normalized.Contains("drop"))
+        if (WriteCommand().IsMatch(normalized))
         {
             return "mutation-rejected";
         }
+        if (normalized.Contains("forecast") || normalized.Contains("demand")) return "demand-forecast";
         if (normalized.Contains("seller")) return "top-sellers";
         if (normalized.Contains("approval") || normalized.Contains("pending") || normalized.Contains("alert"))
         {
@@ -34,7 +39,7 @@ internal sealed partial class AiService(
         {
             return "stock-valuation";
         }
-        if (normalized.Contains("forecast") || normalized.Contains("demand") || normalized.Contains("trend"))
+        if (normalized.Contains("trend"))
         {
             return "demand-forecast";
         }
@@ -70,7 +75,8 @@ internal sealed partial class AiService(
     private async Task<AiAskResponse> AnswerAsync(string intent, Guid? warehouse, AiAskRequest request, CancellationToken cancellationToken)
     {
         if (intent == "top-sellers" || (intent == "stock-valuation" &&
-            request.Question.Contains("low", StringComparison.OrdinalIgnoreCase)))
+            (request.Question.Contains("low", StringComparison.OrdinalIgnoreCase) ||
+             request.Question.Contains("shortage", StringComparison.OrdinalIgnoreCase))))
         {
             var rows = await insightsRepository.Activity(warehouse, clock.GetUtcNow(), 90, cancellationToken);
             if (intent == "top-sellers")

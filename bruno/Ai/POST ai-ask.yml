@@ -10,7 +10,9 @@ http:
     type: json
     data: |-
       {
-        "question": "Show low stock items and demand forecast"
+        "question": "Forecast demand",
+        "horizonDays": 7,
+        "warehouseId": null
       }
   auth:
     type: bearer
