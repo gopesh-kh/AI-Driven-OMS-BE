@@ -1,5 +1,21 @@
 # Audit remediation · 24 December 2026
 
+## Day 2 release · 25 December 2026
+
+Work targets dev. Modules 9–14 have matching local and GitHub commits in both projects. Module 15 adds a seasonal holdout comparison and shows absolute error in units. See the module checkpoints below for publication history. Older local-only notes refer to the earlier audit.
+
+| Area | Current behavior | Remaining verification |
+|---|---|---|
+| Transfers and orders | Release or cancel transfers, reconcile receipts, pick, pack, ship, manage shortages and damaged stock | Physical warehouse walkthrough |
+| Counts and dashboard | Balance-version checks, variance preview, warehouse totals and audit filters | Production load and assistive technology review |
+| Reports | Scope and period filters, fresh downloads, CSV, XLSX and browser print to PDF | Reconcile all formats against representative business data. Age measures time since positive movement, not FIFO lot age |
+| Assistant | Read-only local queries, warehouse selector, session pins and JSON export. Provider adapters receive intent only | External providers disabled. Use the selector for scope, not warehouse names in text |
+| Forecasts | Up to five SKUs by shipped volume. 7, 14 or 28 days in UI. Previous 28 days held out and compared with trend and available seasonal history | Validate accuracy against operational data. Sparse history has no error score |
+
+Notifications remain deferred. Git history is preserved. Keep private context and local authentication fixtures out of commits.
+
+## Historical review
+
 Local dev only. The implementation review in PLAN.md distinguishes evidence from additional roadmap targets.
 
 ## Findings and changes
@@ -26,3 +42,7 @@ Day 2 module 11 · Snapshot version checks, adjustment requests and variance pre
 Day 2 module 12 · Warehouse dashboard and audit filters. Local dev and GitHub dev verified BE 3e0ae5d, FE 6fc34dc. Targeted dotnet test and frontend precommit npm run check passed.
 
 Day 2 module 13 · Scoped valuation exports and refreshed activity and supplier exports. Chrome PDF 501 ordered rows over 21 pages. Local dev and GitHub dev verified BE f2f070e, FE 90349da. Targeted dotnet test and frontend precommit npm run check passed.
+
+Day 2 module 14 · Read-only intent handling and scoped UI checks. Providers offline. Local dev and GitHub dev verified BE 166c110, FE 85d83fc. Targeted dotnet test and frontend precommit npm run check passed.
+
+Day 2 module 15 · Seasonal holdout and explicit zero versus unavailable error. Release passed 88 tests. Chrome caught transient Ask button contrast during re-enable. Limited transitions to colors and reran all seven views with zero serious or critical axe findings. CSV and XLSX downloads passed. Provider tests use doubles.

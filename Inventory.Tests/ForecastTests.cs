@@ -5,6 +5,17 @@ namespace Inventory.Tests;
 
 public sealed class ForecastTests
 {
+    [Theory]
+    [InlineData(80, 3.75)]
+    [InlineData(200, 13.75)]
+    [InlineData(0, 5)]
+    public void BacktestUsesOnlySeasonalWindowsAvailableBeforeHoldout(int baseline, double expected)
+    {
+        var row = new DemandHistory("Seasonal", 40, 30, 20, 200, 100, baseline);
+        Assert.Equal((decimal)expected, DemandForecast.AbsoluteError(row));
+        Assert.Equal(DemandForecast.AbsoluteError(row), DemandForecast.AbsoluteError(row with { YearAgo = 0 }));
+    }
+
     [Fact]
     public void HoldoutAndSeasonalPredictionUseSeparateWindows()
     {

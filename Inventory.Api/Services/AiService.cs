@@ -93,12 +93,16 @@ internal sealed partial class AiService(
             var history = await insightsRepository.Demand(warehouse, clock.GetUtcNow(), cancellationToken);
             return new AiAskResponse(intent, LocalFallbackSource,
                 history.Count == 0 ? "Insufficient shipment history for a demand estimate." :
-                     $"Next {request.HorizonDays} days based on shipments, recent trend and prior-year demand when available.",
-                history.Select(row => new AiInsightItem(row.Sku,
-                    $"{DemandForecast.Units(row, request.HorizonDays):0.##} units per {(request.HorizonDays == 7 ? "week" : $"{request.HorizonDays} days")}",
-                    DemandForecast.AbsoluteError(row) is decimal error
-                        ? $"Last 28 days: {row.Recent} shipped, trend backtest absolute error {error:0.##} units"
-                        : "Limited shipment history. No reliable backtest yet.")).ToList());
+                     $"Up to five SKUs by shipped volume. Next {request.HorizonDays} days based on shipments, recent trend and prior-year demand when available.",
+                history.Select(row =>
+                {
+                    var error = DemandForecast.AbsoluteError(row);
+                    return new AiInsightItem(row.Sku,
+                        $"{DemandForecast.Units(row, request.HorizonDays):0.##} units per {(request.HorizonDays == 7 ? "week" : $"{request.HorizonDays} days")}",
+                        error.HasValue
+                            ? $"Last 28 days: {row.Recent} shipped"
+                            : "Limited shipment history. No reliable backtest yet.", error);
+                }).ToList());
         }
         var summary = await insightsRepository.GetDashboardAsync(warehouse, cancellationToken);
         var valuationRows = intent == "stock-valuation"

@@ -155,3 +155,9 @@ Administrators and procurement staff can read supplier contacts. Administrators 
 Assistant:Provider defaults to Local with DailyLimit zero. Gemini and OpenAI each require an approved Model, separately supplied ApiKey, NoCostAccessVerified and a positive per-process daily limit. Keep these disabled without independently enforced zero-cost access. The process counter resets on restart. Never commit a key. Only a recognized intent label leaves the API. Shipment estimates and totals stay local.
 
 Bruno uses OpenCollection YAML. Configure recoveryEmail locally for administrator reset. Order actions use orderId. Use separate scenarios for cancellation and full shipment. Never run write sequences on shared stores.
+
+### Day 2 verification
+
+Run `dotnet test Inventory.slnx -c Release` with SQL Server LocalDB available. The integration suite creates isolated test stores. Use the Bruno Reports requests to check valuation and CSV with the same optional warehouseId. Activity and supplier reports accept a period in days.
+
+For a read-only forecast use the Bruno AI request with an authorized warehouseId and horizonDays from 1 through 28. The local engine compares four-week shipment windows and matching weeks 52 weeks earlier. The last 28 days are withheld when measuring error. Missing comparison history produces a null backtestErrorUnits. External explanations are optional and disabled by default.

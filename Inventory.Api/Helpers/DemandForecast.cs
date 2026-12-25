@@ -19,5 +19,5 @@ internal static class DemandForecast
     // The recent period is held out. Its observations never enter the prediction.
     internal static decimal? AbsoluteError(DemandHistory row) =>
         row.Older == 0 || row.Previous == 0 ? null :
-            Math.Abs(Estimate(row.Previous, row.Older, 0, 0) - row.Recent);
+            Math.Abs(Estimate(row.Previous, row.Older, row.PriorSeason, row.BeforePriorSeason) - row.Recent);
 }

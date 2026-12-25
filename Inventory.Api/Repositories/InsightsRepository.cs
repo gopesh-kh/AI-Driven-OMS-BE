@@ -15,12 +15,13 @@ internal sealed partial class InsightsRepository(
     {
         var start = now.AddDays(-364);
         var seasonalStart = now.AddDays(-392);
+        var backtestStart = seasonalStart.AddDays(-28);
         var previous = now.AddDays(-56);
         var older = now.AddDays(-84);
         var midpoint = now.AddDays(-28);
         return (from movement in context.Movements.AsNoTracking()
                 join product in context.Products.AsNoTracking() on movement.ProductId equals product.Id
-                where movement.Reason == "ship" && movement.CreatedAt >= seasonalStart && movement.CreatedAt <= now
+                where movement.Reason == "ship" && movement.CreatedAt >= backtestStart && movement.CreatedAt <= now
                     && (warehouse == null || movement.WarehouseId == warehouse)
                 group movement by product.Sku into history
                 orderby history.Sum(row => -(long)row.Delta) descending, history.Key
@@ -29,7 +30,8 @@ internal sealed partial class InsightsRepository(
                     history.Sum(row => row.CreatedAt >= previous && row.CreatedAt < midpoint ? -(long)row.Delta : 0L),
                     history.Sum(row => row.CreatedAt >= older && row.CreatedAt < previous ? -(long)row.Delta : 0L),
                     history.Sum(row => row.CreatedAt >= start && row.CreatedAt < start.AddDays(28) ? -(long)row.Delta : 0L),
-                    history.Sum(row => row.CreatedAt >= seasonalStart && row.CreatedAt < start ? -(long)row.Delta : 0L)))
+                    history.Sum(row => row.CreatedAt >= seasonalStart && row.CreatedAt < start ? -(long)row.Delta : 0L),
+                    history.Sum(row => row.CreatedAt < seasonalStart ? -(long)row.Delta : 0L)))
             .Take(5).ToListAsync(cancellationToken);
     }
 
