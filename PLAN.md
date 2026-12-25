@@ -201,3 +201,5 @@ After implementation finish each repository README with prerequisites, configura
 - Never persist sensitive data in business tables, audit history, job payloads or diagnostic storage. Exclude secrets, raw credentials, tokens, personal details, raw prompts, model responses and serialized request or entity snapshots. Use opaque references to external systems for sensitive information. Audit AI activity through safe metadata only. Check persistence tests with synthetic sensitive markers.
 
 Day 2 module 9 · Cancellation releases reserved units once, status timestamps and source preview. Local dev and GitHub dev verified BE 71d5333, FE 69d07ce. Targeted dotnet test and frontend precommit npm run check passed.
+
+Day 2 module 10 · Customer editing, optional backorders, picking, packing and write-off disposition. Local dev and GitHub dev verified BE 2a515db, FE 77c9311. Targeted dotnet test and frontend precommit npm run check passed.

@@ -379,6 +379,7 @@ internal sealed class OperationsService(
             SiteId = site.Id,
             WarehouseId = site.WarehouseId,
             ProductId = input.ProductId,
+            BalanceVersion = balance?.Version ?? [],
             SnapshotQuantity = snapshot,
             CountedQuantity = input.CountedQuantity,
             VarianceQuantity = variance,
@@ -406,7 +407,8 @@ internal sealed class OperationsService(
         }
 
         var current = await repository.FindBalance(count.SiteId, count.ProductId, cancellationToken);
-        if ((current?.OnHand ?? 0) != count.SnapshotQuantity)
+        if (count.BalanceVersion is null || !count.BalanceVersion.SequenceEqual(current?.Version ?? []) ||
+            (current?.OnHand ?? 0) != count.SnapshotQuantity)
         {
             return Result.Fail("Stock changed. Submit a fresh count.", StatusCodes.Status409Conflict);
         }

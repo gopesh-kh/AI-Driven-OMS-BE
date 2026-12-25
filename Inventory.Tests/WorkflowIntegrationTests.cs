@@ -153,6 +153,11 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
     public async Task CountRequiresFreshSnapshotAndPostsOnce()
     {
         var input = new CycleCountInput(siteId, productId, 7, "Damage", Guid.NewGuid());
+        var old = await Create("adjustments", input with { Reference = Guid.NewGuid() });
+        await Post("inventory/reserve", new StockWrite(productId, siteId, 1, Guid.NewGuid()));
+        await Post("inventory/release", new StockWrite(productId, siteId, 1, Guid.NewGuid()));
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync($"counts/{old}/approve", null)).StatusCode);
+        await AssertStock(siteId, 10, 0);
         var first = await Create("counts", input);
         var stale = await Create("counts", input with { Reference = Guid.NewGuid() });
         await Post($"counts/{first}/approve", new { });

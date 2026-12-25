@@ -26,6 +26,7 @@ public sealed class CountsController(IOperationsService service) : ControllerBas
         service.ListCounts(cancellationToken);
 
     /// <summary>Record a physical count and compute variance.</summary>
+    [HttpPost("~/" + ApiConstants.RoutePrefix + "/adjustments")]
     [HttpPost]
     [Authorize(Roles = "Administrator,WarehouseManager")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]

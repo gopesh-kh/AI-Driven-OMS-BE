@@ -268,6 +268,10 @@ namespace Inventory.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<byte[]>("BalanceVersion")
+                        .HasMaxLength(8)
+                        .HasColumnType("varbinary(8)");
+
                     b.Property<int>("CountedQuantity")
                         .HasColumnType("int");
 

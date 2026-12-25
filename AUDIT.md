@@ -18,3 +18,5 @@ Local dev only. The implementation review in PLAN.md distinguishes evidence from
 - Next run npm run check after approval availability returns. Manually confirm the browser PDF dialog and printer pagination. No live provider calls, no push.
 
 Day 2 module 9 · Cancellation releases reserved units once, status timestamps and source preview. Local dev and GitHub dev verified BE 71d5333, FE 69d07ce. Targeted dotnet test and frontend precommit npm run check passed.
+
+Day 2 module 10 · Customer editing, optional backorders, picking, packing and write-off disposition. Local dev and GitHub dev verified BE 2a515db, FE 77c9311. Targeted dotnet test and frontend precommit npm run check passed.
