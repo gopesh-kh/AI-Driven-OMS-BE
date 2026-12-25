@@ -53,7 +53,7 @@ public static partial class Startup
         app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseRouting();
         app.UseMiddleware<RequestLogMiddleware>(
-            app.Configuration.GetValue<TimeSpan>("Logging:SlowRequestThreshold"));
+            app.Configuration.GetValue<TimeSpan>("Diagnostics:SlowRequestThreshold"));
         app.UseExceptionHandler();
 
         if(app.Environment.IsEnvironment("Local"))
