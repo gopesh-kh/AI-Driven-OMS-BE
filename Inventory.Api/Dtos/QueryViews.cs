@@ -57,6 +57,8 @@ public sealed record TransferView(
     int DispatchedQuantity,
     int ReceivedQuantity,
     int DiscrepancyQuantity,
+    DateTimeOffset RequestedAt,
+    DateTimeOffset LastTransitionAt,
     string Status,
     Guid RequestReference);
 

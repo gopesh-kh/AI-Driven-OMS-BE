@@ -98,6 +98,23 @@ internal sealed class OperationsService(
         return Result.Ok();
     }
 
+    public async Task<Result> CancelTransfer(Guid id, CancellationToken cancellationToken = default)
+    {
+        var transfer = await repository.FindTransfer(id, cancellationToken);
+        if (transfer is null)
+            return Result.Fail("Transfer unavailable.", StatusCodes.Status404NotFound);
+
+        scope.Demand(transfer.SourceWarehouseId);
+        if (transfer.Status is not (TransferStatus.Requested or TransferStatus.Approved))
+            return Result.Fail("Only pending transfers can be cancelled.", StatusCodes.Status409Conflict);
+
+        await inventory.Apply(new StockWrite(transfer.ProductId, transfer.SourceSiteId,
+            transfer.RequestedQuantity, transfer.Id), "release");
+        transfer.Status = TransferStatus.Cancelled;
+        await repository.Save(cancellationToken);
+        return Result.Ok();
+    }
+
     public async Task<Result> DispatchTransfer(Guid id, CancellationToken cancellationToken = default)
     {
         var transfer = await repository.FindTransfer(id, cancellationToken);

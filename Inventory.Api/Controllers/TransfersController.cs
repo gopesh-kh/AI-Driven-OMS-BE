@@ -47,6 +47,16 @@ public sealed class TransfersController(IOperationsService service) : Controller
         return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
     }
 
+    /// <summary>Cancel a pending transfer and release its stock exactly once.</summary>
+    [HttpPost("{id:guid}/cancel")]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await service.CancelTransfer(id, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
     /// <summary>Dispatch an approved transfer into transit.</summary>
     [HttpPost("{id:guid}/dispatch")]
     [Authorize(Roles = "Administrator,WarehouseManager")]

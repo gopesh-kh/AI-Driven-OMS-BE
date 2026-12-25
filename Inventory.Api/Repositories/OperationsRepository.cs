@@ -30,6 +30,8 @@ internal sealed class OperationsRepository(
                 row.DispatchedQuantity,
                 row.ReceivedQuantity,
                 row.DiscrepancyQuantity,
+                row.CreatedAt,
+                row.UpdatedAt,
                 row.Status.ToString(),
                 row.RequestReference))
             .ToPagedListAsync(accessor, cancellationToken);

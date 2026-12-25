@@ -15,6 +15,9 @@ public interface IOperationsService
     /// <summary>Approve a requested transfer.</summary>
     Task<Result> ApproveTransfer(Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>Cancel before dispatch and release the source reservation.</summary>
+    Task<Result> CancelTransfer(Guid id, CancellationToken cancellationToken = default);
+
     /// <summary>Dispatch an approved transfer into transit.</summary>
     Task<Result> DispatchTransfer(Guid id, CancellationToken cancellationToken = default);
 

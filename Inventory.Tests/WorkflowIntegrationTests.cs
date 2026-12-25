@@ -103,9 +103,15 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
     {
         var destination = await Create("administration/sites", new { name = "South" });
         var id = await Create("transfers", new TransferInput(productId, siteId, destination, 3, Guid.NewGuid()));
+        var pending = await Create("transfers", new TransferInput(productId, siteId, destination, 2, Guid.NewGuid()));
+        await AssertStock(siteId, 10, 5);
+        await AssertSingleCommit($"transfers/{pending}/cancel", new { });
+        var transfers = await client.GetFromJsonAsync<TransferView[]>("transfers");
+        Assert.Contains(transfers!, item => item.Id == pending && item.Status == "Cancelled" && item.LastTransitionAt >= item.RequestedAt);
         await AssertStock(siteId, 10, 3);
         await Post($"transfers/{id}/approve", new { });
         await AssertSingleCommit($"transfers/{id}/dispatch", new { });
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"transfers/{id}/cancel", new { })).StatusCode);
         await AssertStock(siteId, 7, 0);
         await Post($"transfers/{id}/receive", new ReceiveTransferInput(2, Guid.NewGuid()));
         await AssertStock(destination, 2, 0);
@@ -150,6 +156,7 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         var first = await Create("counts", input);
         var stale = await Create("counts", input with { Reference = Guid.NewGuid() });
         await Post($"counts/{first}/approve", new { });
+
         await AssertStock(siteId, 7, 0);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"counts/{stale}/approve", new { })).StatusCode);
     }
