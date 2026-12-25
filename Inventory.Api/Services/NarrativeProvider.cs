@@ -20,7 +20,11 @@ internal abstract class NarrativeProvider(IHttpClientFactory clients, IConfigura
         using var request = Create(model, key, $"Explain the inventory concept {intent} in one sentence. Give no figures or recommendations.");
         using var client = clients.CreateClient(nameof(NarrativeProvider));
         using var response = await client.SendAsync(request, cancellationToken);
-        if (!response.IsSuccessStatusCode) return null;
+        if (!response.IsSuccessStatusCode)
+        {
+            Console.WriteLine($"WARN: NarrativeProvider {Name} returned HTTP {(int)response.StatusCode} ({response.StatusCode})");
+            return null;
+        }
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
         return Read(payload) is { Length: > 0 and <= 400 } text ? text : null;
     }
