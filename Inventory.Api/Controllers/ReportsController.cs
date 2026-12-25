@@ -32,15 +32,15 @@ public sealed class ReportsController(IInsightsService service) : ControllerBase
     /// <summary>Get scoped inventory valuation report rows.</summary>
     [HttpGet("valuation")]
     [ProducesResponseType<List<ValuationReportRow>>(StatusCodes.Status200OK)]
-    public Task<List<ValuationReportRow>> Valuation(CancellationToken cancellationToken) =>
-        service.GetValuationReportAsync(cancellationToken);
+    public Task<List<ValuationReportRow>> Valuation(Guid? warehouseId, CancellationToken cancellationToken) =>
+        service.GetValuationReportAsync(warehouseId, cancellationToken);
 
     /// <summary>Export scoped inventory valuation report as CSV.</summary>
     [HttpGet("valuation/export")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "text/csv")]
-    public async Task<IActionResult> ExportValuationCsv(CancellationToken cancellationToken)
+    public async Task<IActionResult> ExportValuationCsv(Guid? warehouseId, CancellationToken cancellationToken)
     {
-        var csv = await service.ExportValuationCsvAsync(cancellationToken);
+        var csv = await service.ExportValuationCsvAsync(warehouseId, cancellationToken);
         return File(Encoding.UTF8.GetBytes(csv), "text/csv", "inventory-valuation.csv");
     }
 }

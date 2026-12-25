@@ -250,6 +250,8 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("audit")).StatusCode);
         Assert.Equal(0, (await client.GetFromJsonAsync<DashboardSummary>("dashboard"))!.PendingApprovals);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"reports/activity?warehouseId={foreign}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"reports/valuation?warehouseId={foreign}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"reports/valuation/export?warehouseId={foreign}")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("ai/ask", new AiAskRequest("low stock", foreign))).StatusCode);
         Assert.Empty((await client.GetFromJsonAsync<JsonElement[]>("rules/approvals"))!);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("auth/admin-reset", recovery)).StatusCode);

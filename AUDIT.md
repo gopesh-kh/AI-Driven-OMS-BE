@@ -22,3 +22,5 @@ Day 2 module 9 · Cancellation releases reserved units once, status timestamps a
 Day 2 module 10 · Customer editing, optional backorders, picking, packing and write-off disposition. Local dev and GitHub dev verified BE 2a515db, FE 77c9311. Targeted dotnet test and frontend precommit npm run check passed.
 
 Day 2 module 11 · Snapshot version checks, adjustment requests and variance preview. Local dev and GitHub dev verified BE 02be4ba, FE e791457. Targeted dotnet test and frontend precommit npm run check passed.
+
+Day 2 module 12 · Warehouse dashboard and audit filters. Local dev and GitHub dev verified BE 3e0ae5d, FE 6fc34dc. Targeted dotnet test and frontend precommit npm run check passed.

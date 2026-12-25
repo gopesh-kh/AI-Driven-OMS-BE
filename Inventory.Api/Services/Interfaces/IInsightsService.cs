@@ -19,8 +19,8 @@ public interface IInsightsService
 
     /// <summary>Get scoped inventory valuation report rows.</summary>
     Task<List<ValuationReportRow>> GetValuationReportAsync(
-        CancellationToken cancellationToken = default);
+        Guid? warehouseId,        CancellationToken cancellationToken = default);
 
     /// <summary>Build a scoped inventory valuation CSV export.</summary>
-    Task<string> ExportValuationCsvAsync(CancellationToken cancellationToken = default);
+    Task<string> ExportValuationCsvAsync(Guid? warehouseId, CancellationToken cancellationToken = default);
 }

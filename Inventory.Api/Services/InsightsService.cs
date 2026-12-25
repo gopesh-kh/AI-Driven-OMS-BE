@@ -45,12 +45,12 @@ internal sealed class InsightsService(
         repository.ListAuditAsync(entity, recordId, action, cancellationToken);
 
     public Task<List<ValuationReportRow>> GetValuationReportAsync(
-        CancellationToken cancellationToken = default) =>
-        repository.GetValuationReportAsync(scope.Warehouse, cancellationToken);
+        Guid? warehouseId,        CancellationToken cancellationToken = default) =>
+        repository.GetValuationReportAsync(ResolveWarehouse(warehouseId), cancellationToken);
 
-    public async Task<string> ExportValuationCsvAsync(CancellationToken cancellationToken = default)
+    public async Task<string> ExportValuationCsvAsync(Guid? warehouseId, CancellationToken cancellationToken = default)
     {
-        var rows = await repository.GetValuationReportAsync(scope.Warehouse, cancellationToken);
+        var rows = await repository.GetValuationReportAsync(ResolveWarehouse(warehouseId), cancellationToken);
         var builder = new StringBuilder();
         builder.AppendLine("WarehouseId,ProductId,Sku,ProductName,OnHand,UnitPrice,Valuation");
         foreach(var row in rows)

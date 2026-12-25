@@ -6,6 +6,11 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/api/{{apiVersion}}/reports/valuation"
+  params:
+    - name: warehouseId
+      value: "{{warehouseId}}"
+      type: query
+      disabled: true
   auth:
     type: bearer
     token: "{{accessToken}}"
