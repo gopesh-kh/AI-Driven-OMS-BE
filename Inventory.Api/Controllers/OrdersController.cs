@@ -77,6 +77,36 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
         return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
     }
 
+    /// <summary>Pick reserved order units.</summary>
+    [HttpPost("{id:guid}/pick")]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Pick(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await service.ChangeOrder(id, OrderAction.Pick, null, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
+    /// <summary>Pack reserved order units.</summary>
+    [HttpPost("{id:guid}/pack")]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Pack(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await service.ChangeOrder(id, OrderAction.Pack, null, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
+    /// <summary>Record returned units unsuitable for restocking.</summary>
+    [HttpPost("{id:guid}/writeoff")]
+    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> WriteOff(Guid id, OrderMovement input, CancellationToken cancellationToken)
+    {
+        var result = await service.ChangeOrder(id, OrderAction.WriteOff, input, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
     /// <summary>Ship a reserved sales order.</summary>
     [HttpPost("{id:guid}/ship")]
     [Authorize(Roles = "Administrator,WarehouseManager,SalesExecutive")]

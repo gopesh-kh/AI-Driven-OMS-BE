@@ -337,6 +337,9 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
     public async Task BackorderPartialDispatchCancellationAndReturnReconcile()
     {
         var customer = await Create("customers", new CustomerInput("Example", "sales@example.test", 200));
+        (await client.PutAsJsonAsync($"customers/{customer}", new CustomerInput("Updated", "updated@example.test", 200))).EnsureSuccessStatusCode();
+        var denied = await client.PostAsJsonAsync("orders", new SalesOrderInput(customer, siteId, productId, 11, 2, Guid.NewGuid(), false));
+        Assert.Equal(HttpStatusCode.Conflict, denied.StatusCode);
         var order = await Create("orders", new SalesOrderInput(customer, siteId, productId, 11, 2, Guid.NewGuid()));
         var root = $"orders/{order}";
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"{root}/allocate", new { })).StatusCode);
@@ -345,6 +348,9 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         await Post($"counts/{count}/approve", new { });
         await Post($"{root}/allocate", new { });
         await AssertStock(siteId, 12, 11);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync($"{root}/pack", null)).StatusCode);
+        await Post($"{root}/pick", new { });
+        await Post($"{root}/pack", new { });
         var shipment = new OrderMovement(4, Guid.NewGuid());
         await AssertSingleCommit($"{root}/dispatch", shipment);
         await AssertStock(siteId, 8, 7);
@@ -352,6 +358,8 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         await AssertStock(siteId, 8, 0);
         var invalid = await client.PostAsJsonAsync($"{root}/return", new OrderMovement(5, Guid.NewGuid()));
         Assert.Equal(HttpStatusCode.Conflict, invalid.StatusCode);
+        await AssertSingleCommit($"{root}/writeoff", new OrderMovement(2, Guid.NewGuid()));
+        await AssertStock(siteId, 8, 0);
         await AssertSingleCommit($"{root}/return", new OrderMovement(2, Guid.NewGuid()));
         await AssertStock(siteId, 10, 0);
     }

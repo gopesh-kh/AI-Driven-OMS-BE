@@ -1,0 +1,18 @@
+info:
+  name: Edit customer
+  type: http
+  seq: 3
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/{{apiVersion}}/customers/{{customerId}}"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+  body:
+    type: json
+    data: |-
+      {"name":"Updated","email":"updated@example.test","creditLimit":1000}
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected status", () => expect(res.getStatus()).to.equal(204));

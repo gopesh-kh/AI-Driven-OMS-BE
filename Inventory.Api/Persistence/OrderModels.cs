@@ -8,7 +8,9 @@ internal enum SalesOrderStatus
     Reserved,
     BackOrdered,
     Shipped,
-    Cancelled
+    Cancelled,
+    Picked,
+    Packed
 }
 
 internal sealed class Customer : Record

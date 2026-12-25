@@ -181,6 +181,17 @@ internal sealed class OperationsService(
     public Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default) =>
         repository.ListCustomers(cancellationToken);
 
+    public async Task<Result> EditCustomer(Guid id, CustomerInput input, CancellationToken cancellationToken)
+    {
+        var customer = await repository.FindCustomer(id, cancellationToken);
+        if (customer is null) return Result.Fail("Customer unavailable.", StatusCodes.Status404NotFound);
+
+        protection.Set(customer, input.Name, input.Email);
+        customer.CreditLimit = decimal.Round(input.CreditLimit, 2);
+        await repository.Save(cancellationToken);
+        return Result.Ok();
+    }
+
     public async Task<Result<Guid>> CreateCustomer(
         CustomerInput input,
         CancellationToken cancellationToken = default)
@@ -247,6 +258,9 @@ internal sealed class OperationsService(
         var available = balance is null ? 0 : balance.OnHand - balance.Reserved;
         var hasStock = available >= input.Quantity;
 
+        if (!hasStock && !input.AllowBackorder)
+            return Result.Fail<Guid>("Insufficient stock. Backorders disabled.", StatusCodes.Status409Conflict);
+
         var order = new SalesOrder
         {
             CustomerId = customer.Id,
@@ -284,27 +298,35 @@ internal sealed class OperationsService(
         string movement;
         switch (action)
         {
+            case OrderAction.Pick when order.Status == SalesOrderStatus.Reserved:
+                order.Status = SalesOrderStatus.Picked;
+                await repository.Save(cancellationToken);
+                return Result.Ok();
+            case OrderAction.Pack when order.Status == SalesOrderStatus.Picked:
+                order.Status = SalesOrderStatus.Packed;
+                await repository.Save(cancellationToken);
+                return Result.Ok();
             case OrderAction.Allocate when order.Status == SalesOrderStatus.BackOrdered:
                 quantity = order.OrderedQuantity;
                 order.ReservedQuantity = quantity;
                 order.Status = SalesOrderStatus.Reserved;
                 movement = "reserve";
                 break;
-            case OrderAction.Cancel when order.Status is SalesOrderStatus.Reserved or SalesOrderStatus.BackOrdered:
+            case OrderAction.Cancel when order.Status is SalesOrderStatus.Reserved or SalesOrderStatus.BackOrdered or SalesOrderStatus.Picked or SalesOrderStatus.Packed:
                 order.Status = SalesOrderStatus.Cancelled;
                 order.ReservedQuantity = 0;
                 movement = "release";
                 break;
-            case OrderAction.Dispatch or OrderAction.Ship when order.Status == SalesOrderStatus.Reserved
+            case OrderAction.Dispatch or OrderAction.Ship when order.Status is (SalesOrderStatus.Reserved or SalesOrderStatus.Packed)
                 && quantity <= order.ReservedQuantity:
                 order.ShippedQuantity += quantity;
                 order.ReservedQuantity -= quantity;
                 if (order.ReservedQuantity == 0) order.Status = SalesOrderStatus.Shipped;
                 movement = "ship";
                 break;
-            case OrderAction.Return when input != null && quantity <= order.ShippedQuantity - order.ReturnedQuantity:
+            case OrderAction.Return or OrderAction.WriteOff when input != null && quantity <= order.ShippedQuantity - order.ReturnedQuantity:
                 order.ReturnedQuantity += quantity;
-                movement = "customer-return";
+                movement = action == OrderAction.Return ? "customer-return" : "customer-writeoff";
                 break;
             default:
                 return Result.Fail("Order state or quantity does not permit this action.", StatusCodes.Status409Conflict);

@@ -25,6 +25,16 @@ public sealed class CustomersController(IOperationsService service) : Controller
     public Task<IEnumerable<CustomerView>> List(CancellationToken cancellationToken) =>
         service.ListCustomers(cancellationToken);
 
+    /// <summary>Replace customer contact and credit details.</summary>
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Administrator,SalesExecutive")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Edit(Guid id, CustomerInput input, CancellationToken cancellationToken)
+    {
+        var result = await service.EditCustomer(id, input, cancellationToken);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result.Error!);
+    }
+
     /// <summary>Create a customer.</summary>
     [HttpPost]
     [Authorize(Roles = "Administrator,SalesExecutive")]

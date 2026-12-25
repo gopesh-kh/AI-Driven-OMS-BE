@@ -1,0 +1,14 @@
+info:
+  name: Pack
+  type: http
+  seq: 9
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/orders/{{orderId}}/pack"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected status", () => expect(res.getStatus()).to.equal(204));

@@ -28,7 +28,8 @@ public sealed record SalesOrderInput(
     Guid ProductId,
     [Range(1, int.MaxValue)] int Quantity,
     [Range(0, 999999999.99)] decimal UnitPrice,
-    Guid Reference);
+    Guid Reference,
+    bool AllowBackorder = true);
 
 /// <summary>Records a physical cycle count and variance reason.</summary>
 public sealed record CycleCountInput(

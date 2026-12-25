@@ -31,6 +31,9 @@ public interface IOperationsService
     Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default);
 
     /// <summary>Create a customer record.</summary>
+    Task<Result> EditCustomer(Guid id, CustomerInput input, CancellationToken cancellationToken);
+
+    /// <summary>Create a customer with protected contact data.</summary>
     Task<Result<Guid>> CreateCustomer(CustomerInput input, CancellationToken cancellationToken = default);
 
     /// <summary>List authorized sales orders.</summary>

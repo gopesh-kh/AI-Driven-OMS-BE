@@ -16,3 +16,5 @@ Local dev only. The implementation review in PLAN.md distinguishes evidence from
 - Frontend npm run check passed 102 across 17 files before the final print test and report header wrapping change. npm run test:browser then passed including CSV and XLSX downloads and mobile valuation. A subsequent npm run check could not start because automatic approval review reached its usage limit. The additional 501-row print test has not run.
 - Both repositories passed git diff --check. Removed 190 verified disposable fixtures with user authorization. Verified zero remaining OmsTest/OmsBrowser databases after cleanup. Test suites now clean up their own generated databases. Application databases are excluded.
 - Next run npm run check after approval availability returns. Manually confirm the browser PDF dialog and printer pagination. No live provider calls, no push.
+
+Day 2 module 9 · Cancellation releases reserved units once, status timestamps and source preview. Local dev and GitHub dev verified BE 71d5333, FE 69d07ce. Targeted dotnet test and frontend precommit npm run check passed.
