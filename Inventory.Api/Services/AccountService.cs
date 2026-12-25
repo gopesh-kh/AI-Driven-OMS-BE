@@ -16,7 +16,8 @@ internal sealed class AccountService(
     IHttpContextAccessor accessor,
     IHostEnvironment environment,
     SymmetricSecurityKey key,
-    TimeProvider clock) : IAccountService
+    TimeProvider clock,
+    IEmailService? emailService = null) : IAccountService
 {
     internal const string CookieName = "oms-refresh";
     private const string ForgotPasswordMessage =
@@ -101,6 +102,16 @@ internal sealed class AccountService(
         Record(account, actor is null ? "ForgotPassword" : "AdminReset", actor);
         if (!await accounts.Update(account))
             throw new WorkflowError("Account changed.", StatusCodes.Status409Conflict);
+        if (emailService is not null && !string.IsNullOrWhiteSpace(account.Email))
+        {
+            await emailService.QueueAsync(
+                new EmailMessage(
+                    account.Email,
+                    "Reset your Inventory OMS password",
+                    EmailTemplates.PasswordReset(token),
+                    "PasswordReset"),
+                cancellationToken);
+        }
         return new ForgotPasswordResponse(ForgotPasswordMessage, token);
     }
 

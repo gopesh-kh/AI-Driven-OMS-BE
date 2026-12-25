@@ -1,3 +1,6 @@
+using System.Threading.Channels;
+using Inventory.Api.Constants;
+using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Services;
@@ -7,7 +10,9 @@ namespace Inventory.Api.Extensions;
 
 internal static class ServiceCollectionServiceExtensions
 {
-    internal static IServiceCollection RegisterServices(this IServiceCollection services)
+    internal static IServiceCollection RegisterServices(
+        this IServiceCollection services,
+        IConfiguration? configuration = null)
     {
         services.AddHttpContextAccessor();
         services.AddSingleton(TimeProvider.System);
@@ -33,6 +38,21 @@ internal static class ServiceCollectionServiceExtensions
         services.AddSingleton<NarrativeService>();
         services.AddScoped<IAiService, AiService>();
         services.AddScoped<IHealthService, HealthService>();
+        if (configuration is not null)
+        {
+            services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
+        }
+        else
+        {
+            services.AddOptions<EmailSettings>();
+        }
+        services.AddSingleton(_ => Channel.CreateBounded<EmailMessage>(new BoundedChannelOptions(200)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true
+        }));
+        services.AddSingleton<IEmailService, EmailService>();
+        services.AddHostedService<EmailDispatchService>();
         services.AddHostedService<DatabaseWarmupService>();
         return services;
     }

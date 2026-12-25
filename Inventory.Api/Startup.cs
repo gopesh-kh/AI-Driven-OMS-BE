@@ -33,7 +33,7 @@ public static partial class Startup
         builder.Services
             .RegisterInventoryPersistence(builder.Configuration)
             .RegisterRepositories()
-            .RegisterServices()
+            .RegisterServices(builder.Configuration)
             .RegisterSwagger();
 
         builder.AddAccounts();
