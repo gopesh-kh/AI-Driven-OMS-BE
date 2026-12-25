@@ -1,0 +1,21 @@
+opencollection: 1.0.0
+
+info:
+  name: Inventory API
+
+request:
+  headers:
+    - name: Accept
+      value: application/json
+
+docs:
+  content: |-
+    Select Local for the ASP.NET Core development server. Select Proxy to verify the Vite connection.
+    Requests use the environment baseUrl and apiVersion. Keep credentials in local secret variables.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

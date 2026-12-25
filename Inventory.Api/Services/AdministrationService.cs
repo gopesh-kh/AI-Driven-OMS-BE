@@ -12,24 +12,24 @@ internal sealed class AdministrationService(
     IAccountRepository accounts,
     TimeProvider clock) : IAdministrationService
 {
-    public async Task<Result<object>> Sites(Guid? warehouseId)
+    public async Task<Result<IEnumerable<SiteView>>> Sites(Guid? warehouseId)
     {
         if (warehouseId.HasValue
             && scope.Warehouse is { } assigned
             && assigned != warehouseId.Value)
         {
-            return Result<object>.Fail("Warehouse access denied.", StatusCodes.Status403Forbidden);
+            return Result.Fail<IEnumerable<SiteView>>("Warehouse access denied.", StatusCodes.Status403Forbidden);
         }
 
         var filter = scope.Warehouse ?? warehouseId;
-        return Result<object>.Ok(await repository.ListSites(filter));
+        return Result.Ok<IEnumerable<SiteView>>(await repository.ListSites(filter));
     }
 
     public async Task<Result<Guid>> Create(SiteInput input)
     {
         if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Trim().Length > 100)
         {
-            return Result<Guid>.Fail("Enter a name up to 100 characters.");
+            return Result.Fail<Guid>("Enter a name up to 100 characters.");
         }
 
         Site? parent = null;
@@ -38,7 +38,7 @@ internal sealed class AdministrationService(
             parent = await repository.FindSite(parentId);
             if (parent is null)
             {
-                return Result<Guid>.Fail("Record unavailable.", StatusCodes.Status404NotFound);
+                return Result.Fail<Guid>("Record unavailable.", StatusCodes.Status404NotFound);
             }
         }
 
@@ -51,7 +51,7 @@ internal sealed class AdministrationService(
         };
         if (kind is null)
         {
-            return Result<Guid>.Fail("Locations cannot have children.");
+            return Result.Fail<Guid>("Locations cannot have children.");
         }
 
         var site = new Site
@@ -63,7 +63,7 @@ internal sealed class AdministrationService(
         site.WarehouseId = parent?.WarehouseId ?? site.Id;
         repository.AddSite(site);
         await repository.Save();
-        return Result<Guid>.Ok(site.Id);
+        return Result.Ok<Guid>(site.Id);
     }
 
     public async Task<Result> Archive(Guid id)
@@ -89,7 +89,7 @@ internal sealed class AdministrationService(
         return Result.Ok();
     }
 
-    public Task<object> Users() => accounts.List();
+    public Task<IEnumerable<UserView>> Users() => accounts.List();
 
     public async Task<Result> Assign(string id, Assignment input)
     {

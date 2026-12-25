@@ -10,6 +10,10 @@ public interface IAccountService
     Task<Result> Register(SignUpRequest input, CancellationToken cancellationToken = default);
 
     /// <summary>Generate a password reset instruction for an active account email.</summary>
+    Task<ForgotPasswordResponse> AdminReset(
+        ForgotPasswordRequest input, CancellationToken cancellationToken = default);
+
+    /// <summary>Request recovery without exposing production account information.</summary>
     Task<ForgotPasswordResponse> ForgotPassword(
         ForgotPasswordRequest input,
         CancellationToken cancellationToken = default);

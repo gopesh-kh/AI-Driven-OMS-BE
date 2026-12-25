@@ -1,0 +1,67 @@
+using System.Net.Http.Headers;
+using System.Text.Json;
+using Inventory.Api.Services.Interfaces;
+
+namespace Inventory.Api.Services;
+
+/// <summary>Opt-in educational explanations. Local calculations stay authoritative.</summary>
+internal abstract class NarrativeProvider(IHttpClientFactory clients, IConfiguration configuration) : INarrativeProvider
+{
+    public abstract string Name { get; }
+    protected abstract HttpRequestMessage Create(string model, string key, string instruction);
+    protected abstract string? Read(JsonElement response);
+
+    public async Task<string?> ExplainAsync(string intent, CancellationToken cancellationToken)
+    {
+        var section = configuration.GetSection($"Assistant:{Name}");
+        if (!section.GetValue<bool>("NoCostAccessVerified") || section["Model"] is not { Length: > 0 } model ||
+            section["ApiKey"] is not { Length: > 0 } key) return null;
+
+        using var request = Create(model, key, $"Explain the inventory concept {intent} in one sentence. Give no figures or recommendations.");
+        using var client = clients.CreateClient(nameof(NarrativeProvider));
+        using var response = await client.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode) return null;
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+        return Read(payload) is { Length: > 0 and <= 400 } text ? text : null;
+    }
+}
+
+internal sealed class GeminiProvider(IHttpClientFactory clients, IConfiguration configuration)
+    : NarrativeProvider(clients, configuration)
+{
+    public override string Name => "Gemini";
+
+    protected override HttpRequestMessage Create(string model, string key, string instruction)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post,
+            $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent");
+        request.Headers.Add("x-goog-api-key", key);
+        request.Content = JsonContent.Create(new
+        {
+            contents = new[] { new { parts = new[] { new { text = instruction } } } },
+            generationConfig = new { maxOutputTokens = 100 }
+        });
+        return request;
+    }
+
+    protected override string? Read(JsonElement response) =>
+        response.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
+}
+
+internal sealed class OpenAiProvider(IHttpClientFactory clients, IConfiguration configuration)
+    : NarrativeProvider(clients, configuration)
+{
+    public override string Name => "OpenAI";
+
+    protected override HttpRequestMessage Create(string model, string key, string instruction) =>
+        new(HttpMethod.Post, "https://api.openai.com/v1/responses")
+        {
+            Headers = { Authorization = new AuthenticationHeaderValue("Bearer", key) },
+            Content = JsonContent.Create(new { model, input = instruction, max_output_tokens = 100, store = false })
+        };
+
+    protected override string? Read(JsonElement response) =>
+        response.GetProperty("output").EnumerateArray()
+            .Where(item => item.GetProperty("type").GetString() == "message")
+            .Select(item => item.GetProperty("content")[0].GetProperty("text").GetString()).FirstOrDefault();
+}

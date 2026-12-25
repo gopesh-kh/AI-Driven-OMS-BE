@@ -25,7 +25,7 @@ internal sealed class RuleService(
         return kind;
     }
 
-    public Task<object> ListRules(CancellationToken cancellationToken = default) =>
+    public Task<IEnumerable<RuleView>> ListRules(CancellationToken cancellationToken = default) =>
         repository.ListRules(cancellationToken);
 
     public async Task<Guid> PublishRule(
@@ -80,7 +80,7 @@ internal sealed class RuleService(
                 RuleKind = kind,
                 RuleVersion = rule.RuleVersion,
                 ReferenceId = input.ReferenceId,
-                WarehouseId = input.WarehouseId,
+                WarehouseId = scope.Warehouse ?? input.WarehouseId,
                 Value = decimal.Round(input.Value, 2),
                 Threshold = rule.Threshold,
                 Status = ApprovalStatus.Pending,
@@ -101,7 +101,7 @@ internal sealed class RuleService(
             approvalId);
     }
 
-    public Task<object> ListApprovals(
+    public Task<IEnumerable<ApprovalView>> ListApprovals(
         string? status,
         CancellationToken cancellationToken = default)
     {

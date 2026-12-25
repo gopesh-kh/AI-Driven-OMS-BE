@@ -6,10 +6,16 @@ using Inventory.Api.Services.Interfaces;
 
 namespace Inventory.Api.Services;
 
-internal sealed class AiService(
+internal sealed partial class AiService(
     IInsightsRepository insightsRepository,
+    NarrativeService narratives,
+    TimeProvider clock,
+    ILogger<AiService> logger,
     Scope scope) : IAiService
 {
+    [LoggerMessage(1101, LogLevel.Information, "Assistant intent {Intent} answered by {Source}")]
+    private static partial void Answered(ILogger logger, string intent, string source);
+
     internal const string LocalFallbackSource = "local-rule-engine";
 
     internal static string DetectIntent(string question)
@@ -19,6 +25,7 @@ internal sealed class AiService(
         {
             return "mutation-rejected";
         }
+        if (normalized.Contains("seller")) return "top-sellers";
         if (normalized.Contains("approval") || normalized.Contains("pending") || normalized.Contains("alert"))
         {
             return "pending-approvals";
@@ -31,7 +38,7 @@ internal sealed class AiService(
         {
             return "demand-forecast";
         }
-        if (normalized.Contains("purchase") || normalized.Contains("order") || normalized.Contains("po"))
+        if (normalized.Contains("purchase") || normalized.Contains("order") || normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("po"))
         {
             return "open-orders";
         }
@@ -52,8 +59,45 @@ internal sealed class AiService(
                 []);
         }
 
-        var summary = await insightsRepository.GetDashboardAsync(scope.Warehouse, cancellationToken);
-        var valuationRows = await insightsRepository.GetValuationReportAsync(scope.Warehouse, cancellationToken);
+        if (request.WarehouseId is Guid requested) scope.Demand(requested);
+        var warehouse = request.WarehouseId ?? scope.Warehouse;
+        var response = await AnswerAsync(intent, warehouse, request, cancellationToken);
+        var result = await narratives.ExplainAsync(response, cancellationToken);
+        Answered(logger, intent, result.Source);
+        return result;
+    }
+
+    private async Task<AiAskResponse> AnswerAsync(string intent, Guid? warehouse, AiAskRequest request, CancellationToken cancellationToken)
+    {
+        if (intent == "top-sellers" || (intent == "stock-valuation" &&
+            request.Question.Contains("low", StringComparison.OrdinalIgnoreCase)))
+        {
+            var rows = await insightsRepository.Activity(warehouse, clock.GetUtcNow(), 90, cancellationToken);
+            if (intent == "top-sellers")
+                return new(intent, LocalFallbackSource, "Top ten sellers by units shipped over 90 days.",
+                    rows.GroupBy(row => row.Sku).Select(group => (group.Key, Units: group.Sum(row => row.Shipped)))
+                        .Where(row => row.Units > 0).OrderByDescending(row => row.Units).Take(10)
+                        .Select(row => new AiInsightItem(row.Key, $"{row.Units}", "Units shipped")).ToList());
+            return new(intent, LocalFallbackSource, "Available stock at or below a configured reorder point.",
+                rows.Where(row => row.Available <= row.Reorder)
+                    .Select(row => new AiInsightItem($"{row.Sku} · {row.WarehouseId}", $"{row.Available}", $"Reorder at {row.Reorder}")).ToList());
+        }
+        if (intent == "demand-forecast")
+        {
+            var history = await insightsRepository.Demand(warehouse, clock.GetUtcNow(), cancellationToken);
+            return new AiAskResponse(intent, LocalFallbackSource,
+                history.Count == 0 ? "Insufficient shipment history for a demand estimate." :
+                     $"Next {request.HorizonDays} days based on shipments, recent trend and prior-year demand when available.",
+                history.Select(row => new AiInsightItem(row.Sku,
+                    $"{DemandForecast.Units(row, request.HorizonDays):0.##} units per {(request.HorizonDays == 7 ? "week" : $"{request.HorizonDays} days")}",
+                    DemandForecast.AbsoluteError(row) is decimal error
+                        ? $"Last 28 days: {row.Recent} shipped, trend backtest absolute error {error:0.##} units"
+                        : "Limited shipment history. No reliable backtest yet.")).ToList());
+        }
+        var summary = await insightsRepository.GetDashboardAsync(warehouse, cancellationToken);
+        var valuationRows = intent == "stock-valuation"
+            ? await insightsRepository.GetValuationReportAsync(warehouse, cancellationToken)
+            : new List<ValuationReportRow>();
         var culture = CultureInfo.InvariantCulture;
 
         return intent switch
@@ -78,18 +122,6 @@ internal sealed class AiService(
                         $"{row.ProductName} ({row.Sku})",
                         $"{row.OnHand} units",
                         $"Valuation: ${row.Valuation:N2}"))
-                    .ToList()),
-            "demand-forecast" => new AiAskResponse(
-                intent,
-                LocalFallbackSource,
-                "Local rule-based forecast: prioritize replenishment for SKUs with the lowest available units relative to active purchase orders. Live Gemini/OpenAI providers remain disabled until free-tier keys are configured.",
-                valuationRows
-                    .OrderBy(row => row.OnHand)
-                    .Take(5)
-                    .Select(row => new AiInsightItem(
-                        $"{row.ProductName} ({row.Sku})",
-                        $"{row.OnHand} on hand",
-                        row.OnHand <= 10 ? "Reorder recommended" : "Stock looks healthy"))
                     .ToList()),
             "open-orders" => new AiAskResponse(
                 intent,

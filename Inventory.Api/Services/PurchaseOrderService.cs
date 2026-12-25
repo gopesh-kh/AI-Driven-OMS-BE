@@ -10,6 +10,7 @@ internal sealed class PurchaseOrderService(
     IPurchaseOrderRepository repository,
     IInventoryRepository inventoryRepository,
     IInventoryService inventoryService,
+    IRuleRepository rules,
     Scope scope,
     TimeProvider clock) : IPurchaseOrderService
 {
@@ -43,7 +44,7 @@ internal sealed class PurchaseOrderService(
         }
     }
 
-    public Task<object> List(CancellationToken cancellationToken = default) =>
+    public Task<IEnumerable<PurchaseOrderView>> List(CancellationToken cancellationToken = default) =>
         repository.ListOrders(scope.Warehouse, cancellationToken);
 
     public async Task<Guid> Create(
@@ -93,6 +94,19 @@ internal sealed class PurchaseOrderService(
             throw new WorkflowError("Only draft orders can be submitted.", StatusCodes.Status409Conflict);
         }
 
+        var rule = await rules.FindActiveRule(RuleKind.PoApprovalAmount, cancellationToken);
+        var total = order.OrderedQuantity * order.UnitPrice;
+        if (rule != null && RuleService.ExceedsThreshold(total, rule.Threshold))
+        {
+            var request = new ApprovalRequest
+            {
+                RuleKind = rule.Kind, RuleVersion = rule.RuleVersion, ReferenceId = order.Id,
+                WarehouseId = order.WarehouseId, Value = total, Threshold = rule.Threshold,
+                Reason = $"Purchase order total exceeds {rule.Kind} v{rule.RuleVersion}."
+            };
+            rules.AddApproval(request);
+            order.ApprovalRequestId = request.Id;
+        }
         order.Status = PurchaseOrderStatus.Submitted;
         await repository.Save(cancellationToken);
     }
@@ -105,6 +119,11 @@ internal sealed class PurchaseOrderService(
             throw new WorkflowError("Only submitted orders can be approved.", StatusCodes.Status409Conflict);
         }
 
+        if (order.ApprovalRequestId is Guid requestId &&
+            (await rules.FindApproval(requestId, cancellationToken))?.Status != ApprovalStatus.Approved)
+        {
+            throw new WorkflowError("Purchase threshold approval required.", StatusCodes.Status409Conflict);
+        }
         order.Status = PurchaseOrderStatus.Approved;
         order.ApprovedBy = scope.Actor;
         order.ApprovedAt = clock.GetUtcNow();
@@ -128,7 +147,7 @@ internal sealed class PurchaseOrderService(
         Guid id,
         ReceivePurchaseOrderInput input,
         CancellationToken cancellationToken = default) =>
-        inventoryRepository.ExecuteSerializable(async () =>
+        inventoryRepository.ExecuteAtomic(async () =>
         {
             var order = await RequireAuthorizedOrder(id, cancellationToken);
             if (order.Status is not (PurchaseOrderStatus.Sent or PurchaseOrderStatus.PartiallyReceived))
@@ -144,6 +163,16 @@ internal sealed class PurchaseOrderService(
             order.Status = order.ReceivedQuantity == order.OrderedQuantity
                 ? PurchaseOrderStatus.Received
                 : PurchaseOrderStatus.PartiallyReceived;
+            var supplier = await repository.FindSupplier(order.SupplierId, cancellationToken)
+                ?? throw new WorkflowError("Supplier unavailable.", StatusCodes.Status409Conflict);
+            var receivedAt = clock.GetUtcNow();
+            repository.AddMetric(new SupplierDeliveryMetric
+            {
+                SupplierId = supplier.Id,
+                RecordedAt = receivedAt,
+                OnTime = order.SentAt?.AddDays(supplier.LeadTimeDays) >= receivedAt,
+                CompleteQuantity = order.Status == PurchaseOrderStatus.Received
+            });
             await repository.Save(cancellationToken);
             return movementId;
         }, cancellationToken);
@@ -152,7 +181,7 @@ internal sealed class PurchaseOrderService(
         Guid id,
         ReturnPurchaseOrderInput input,
         CancellationToken cancellationToken = default) =>
-        inventoryRepository.ExecuteSerializable(async () =>
+        inventoryRepository.ExecuteAtomic(async () =>
         {
             var order = await RequireAuthorizedOrder(id, cancellationToken);
             ValidateReturn(order.ReceivedQuantity, order.ReturnedQuantity, input.Quantity);

@@ -1,0 +1,18 @@
+info:
+  name: Administrator assisted reset
+  type: http
+  seq: 7
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/auth/admin-reset"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+  body:
+    type: json
+    data: |-
+      { "email": "{{recoveryEmail}}" }
+runtime:
+  scripts:
+    - type: tests
+      code: test("Administrator verified", () => expect(res.getStatus()).to.equal(200));

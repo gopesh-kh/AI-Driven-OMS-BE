@@ -6,10 +6,10 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IInventoryService
 {
     /// <summary>List stock balances grouped by site and product.</summary>
-    Task<object> List(Guid? productId, DateTimeOffset? asOf);
+    Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf);
 
     /// <summary>List latest ledger movements.</summary>
-    Task<object> Ledger(Guid? productId);
+    Task<IEnumerable<LedgerView>> Ledger(Guid? productId);
 
     /// <summary>Post a stock movement action with an idempotency reference.</summary>
     Task<Guid> Post(string action, StockWrite input);

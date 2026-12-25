@@ -1,0 +1,28 @@
+info:
+  name: POST auth-register
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/auth/register"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{username}}",
+        "email": "{{userEmail}}",
+        "password": "{{newPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

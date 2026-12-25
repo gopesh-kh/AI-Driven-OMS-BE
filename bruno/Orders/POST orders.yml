@@ -1,0 +1,36 @@
+info:
+  name: POST orders
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/orders"
+  body:
+    type: json
+    data: |-
+      {
+        "customerId": "{{customerId}}",
+        "siteId": "{{siteId}}",
+        "productId": "{{productId}}",
+        "quantity": 1,
+        "unitPrice": 5,
+        "reference": "{{$guid}}"
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+        if (res.getStatus() === 201) bru.setVar("orderId", res.getBody().id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

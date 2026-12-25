@@ -6,7 +6,7 @@ namespace Inventory.Api.Services.Interfaces;
 public interface ISupplierService
 {
     /// <summary>Search suppliers by name or contact.</summary>
-    Task<object> List(string? search, CancellationToken cancellationToken = default);
+    Task<IEnumerable<SupplierView>> List(string? search, CancellationToken cancellationToken = default);
 
     /// <summary>Create or update a supplier record.</summary>
     Task<Guid> Save(SupplierInput input, Guid? id, CancellationToken cancellationToken = default);
@@ -18,7 +18,7 @@ public interface ISupplierService
         CancellationToken cancellationToken = default);
 
     /// <summary>Resolve the effective unit price for a supplier and product on a specific date.</summary>
-    Task<object> EffectivePrice(
+    Task<SupplierPriceView> EffectivePrice(
         Guid supplierId,
         Guid productId,
         DateOnly asOfDate,

@@ -20,10 +20,10 @@ internal sealed class InventoryService(
         }
     }
 
-    public Task<object> List(Guid? productId, DateTimeOffset? asOf) =>
+    public Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf) =>
         repository.ListBalances(scope.Warehouse, productId, asOf);
 
-    public Task<object> Ledger(Guid? productId) =>
+    public Task<IEnumerable<LedgerView>> Ledger(Guid? productId) =>
         repository.ListLedger(scope.Warehouse, productId);
 
     public Task<Guid> Post(string action, StockWrite input)
@@ -33,15 +33,17 @@ internal sealed class InventoryService(
             throw new WorkflowError("Unknown movement.", 404);
         }
 
-        return repository.ExecuteSerializable(async () =>
+        return repository.ExecuteAtomic(async () =>
         {
-            var id = await Apply(input, action);
+            var id = await ApplyMovement(input, action, allowReplay: true);
             await repository.Save();
             return id;
         });
     }
 
-    public async Task<Guid> Apply(StockWrite input, string action)
+    public Task<Guid> Apply(StockWrite input, string action) => ApplyMovement(input, action, allowReplay: false);
+
+    private async Task<Guid> ApplyMovement(StockWrite input, string action, bool allowReplay)
     {
         if (input.Quantity <= 0 || input.Reference == Guid.Empty)
         {
@@ -56,21 +58,22 @@ internal sealed class InventoryService(
 
         var delta = action switch
         {
-            "opening" or "receipt" => input.Quantity,
-            "return" => -input.Quantity,
+            "opening" or "receipt" or "customer-return" or "transfer-in" or "count-gain" => input.Quantity,
+            "return" or "dispatch" or "ship" or "count-loss" => -input.Quantity,
             _ => 0
         };
         var held = action switch
         {
             "reserve" => input.Quantity,
-            "release" => -input.Quantity,
+            "release" or "dispatch" or "ship" => -input.Quantity,
             _ => 0
         };
 
         var previous = await repository.FindMovementByReference(input.Reference);
         if (previous is not null)
         {
-            if (previous.ProductId != input.ProductId
+            // Only a standalone movement may return its previous result. A parent document must never advance twice.
+            if (!allowReplay || previous.ProductId != input.ProductId
                 || previous.SiteId != input.SiteId
                 || previous.Delta != delta
                 || previous.Held != held

@@ -1,15 +1,16 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Persistence;
 
 namespace Inventory.Api.Repositories.Interfaces;
 
 internal interface IInventoryRepository
 {
-    Task<object> ListBalances(
+    Task<IEnumerable<BalanceView>> ListBalances(
         Guid? warehouseFilter,
         Guid? productId,
         DateTimeOffset? asOf,
         CancellationToken cancellationToken = default);
-    Task<object> ListLedger(
+    Task<IEnumerable<LedgerView>> ListLedger(
         Guid? warehouseFilter,
         Guid? productId,
         CancellationToken cancellationToken = default);
@@ -20,5 +21,5 @@ internal interface IInventoryRepository
     void AddBalance(Balance balance);
     void AddMovement(Movement movement);
     Task Save(CancellationToken cancellationToken = default);
-    Task<T> ExecuteSerializable<T>(Func<Task<T>> operation, CancellationToken cancellationToken = default);
+    Task<T> ExecuteAtomic<T>(Func<Task<T>> operation, CancellationToken cancellationToken = default);
 }

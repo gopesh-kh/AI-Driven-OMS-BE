@@ -1,0 +1,33 @@
+info:
+  name: PUT catalog-productId
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/{{apiVersion}}/catalog/{{productId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "sku": "{{sku}}",
+        "name": "{{name}}",
+        "category": "Hardware",
+        "unit": "EA",
+        "price": 10
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

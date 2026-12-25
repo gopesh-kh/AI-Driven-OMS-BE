@@ -6,6 +6,13 @@ public sealed record ResultError(string Message, int StatusCode);
 /// <summary>Represents the outcome of a command without throwing exceptions for expected failures.</summary>
 public sealed class Result
 {
+    /// <summary>Creates a successful result carrying the supplied value.</summary>
+    public static Result<T> Ok<T>(T value) => new(value, null);
+
+    /// <summary>Returns a typed business failure without a payload.</summary>
+    public static Result<T> Fail<T>(string message, int statusCode = StatusCodes.Status400BadRequest) =>
+        new(default, new ResultError(message, statusCode));
+
     private Result(ResultError? error) => Error = error;
 
     /// <summary>Indicates whether the operation succeeded.</summary>
@@ -25,7 +32,7 @@ public sealed class Result
 /// <summary>Represents the typed outcome of a query or command without throwing exceptions for expected failures.</summary>
 public sealed class Result<TValue>
 {
-    private Result(TValue? value, ResultError? error)
+    internal Result(TValue? value, ResultError? error)
     {
         Value = value;
         Error = error;
@@ -40,12 +47,5 @@ public sealed class Result<TValue>
     /// <summary>Failure details when <see cref="IsSuccess"/> is false.</summary>
     public ResultError? Error { get; }
 
-    /// <summary>Creates a successful typed result.</summary>
-    public static Result<TValue> Ok(TValue value) => new(value, null);
 
-    /// <summary>Creates a failure typed result with an HTTP status code.</summary>
-    public static Result<TValue> Fail(
-        string message,
-        int statusCode = StatusCodes.Status400BadRequest) =>
-        new(default, new ResultError(message, statusCode));
 }

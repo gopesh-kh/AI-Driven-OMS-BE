@@ -1,0 +1,29 @@
+info:
+  name: POST ai-ask
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/ai/ask"
+  body:
+    type: json
+    data: |-
+      {
+        "question": "Show low stock items and demand forecast"
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

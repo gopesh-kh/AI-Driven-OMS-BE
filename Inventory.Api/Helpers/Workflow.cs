@@ -18,7 +18,8 @@ internal sealed class WorkflowFilter : IExceptionFilter
         var error = context.Exception switch
         {
             WorkflowError known => known,
-            DbUpdateException => new WorkflowError(
+            InvalidOperationException { InnerException: Microsoft.Data.SqlClient.SqlException { Number: 1205 or 3960 } }
+                or Microsoft.Data.SqlClient.SqlException { Number: 1205 or 3960 } or DbUpdateException => new WorkflowError(
                 "Conflict. Reload and check for duplicate or stale values.",
                 StatusCodes.Status409Conflict),
             _ => null
@@ -28,15 +29,7 @@ internal sealed class WorkflowFilter : IExceptionFilter
             return;
         }
 
-        context.Result = new ObjectResult(new ProblemDetails
-        {
-            Status = error.Status,
-            Title = error.Message,
-            Extensions = { ["traceId"] = context.HttpContext.TraceIdentifier }
-        })
-        {
-            StatusCode = error.Status
-        };
+        context.Result = ResultActionExtensions.ToProblem(context.HttpContext, new ResultError(error.Message, error.Status));
         context.ExceptionHandled = true;
     }
 }
@@ -48,8 +41,13 @@ internal sealed class Scope(IHttpContextAccessor accessor)
     internal string Actor => User.FindFirst("sub")!.Value;
 
     internal Guid? Warehouse => User.IsInRole(nameof(AccessRole.WarehouseManager))
-        ? Guid.Parse(User.FindFirst("warehouse")!.Value)
+        ? RequireWarehouse(User.FindFirst("warehouse")?.Value)
         : null;
+
+    internal static Guid RequireWarehouse(string? claim) =>
+        Guid.TryParse(claim, out var warehouse) && warehouse != Guid.Empty
+            ? warehouse
+            : throw new WorkflowError("Warehouse assignment required.", StatusCodes.Status403Forbidden);
 
     internal void Demand(Guid warehouse)
     {

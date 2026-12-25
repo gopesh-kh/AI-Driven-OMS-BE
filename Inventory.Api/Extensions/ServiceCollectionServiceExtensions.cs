@@ -12,6 +12,8 @@ internal static class ServiceCollectionServiceExtensions
         services.AddHttpContextAccessor();
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<Scope>();
+        services.AddSingleton<ContactProtection>();
+        services.AddScoped<Repositories.ContactMigration>();
         services.AddScoped<IAdministrationService, AdministrationService>();
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IInventoryService, InventoryService>();
@@ -20,6 +22,15 @@ internal static class ServiceCollectionServiceExtensions
         services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
         services.AddScoped<IOperationsService, OperationsService>();
         services.AddScoped<IInsightsService, InsightsService>();
+        services.AddHttpClient(nameof(NarrativeProvider), client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(5);
+            client.MaxResponseContentBufferSize = 65536;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .RemoveAllLoggers();
+        services.AddSingleton<INarrativeProvider, GeminiProvider>();
+        services.AddSingleton<INarrativeProvider, OpenAiProvider>();
+        services.AddSingleton<NarrativeService>();
         services.AddScoped<IAiService, AiService>();
         services.AddScoped<IHealthService, HealthService>();
         services.AddHostedService<DatabaseWarmupService>();

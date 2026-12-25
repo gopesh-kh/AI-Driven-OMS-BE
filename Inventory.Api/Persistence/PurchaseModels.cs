@@ -12,6 +12,7 @@ internal enum PurchaseOrderStatus
 
 internal sealed class PurchaseOrder : Record
 {
+    public Guid? ApprovalRequestId { get; set; }
     public Guid SupplierId { get; set; }
     public Guid SiteId { get; set; }
     public Guid WarehouseId { get; set; }

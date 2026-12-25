@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
@@ -7,29 +8,43 @@ namespace Inventory.Api.Repositories;
 
 internal sealed class SupplierRepository(
     InventoryContext context,
+    ContactProtection protection,
     IHttpContextAccessor accessor) : ISupplierRepository
 {
-    public async Task<object> ListSuppliers(
+    public async Task<IEnumerable<SupplierView>> ListSuppliers(
         string? search,
-        CancellationToken cancellationToken = default) =>
-        await context.Suppliers
+        CancellationToken cancellationToken = default)
+    {
+        var page = await context.Suppliers
             .AsNoTracking()
             .Where(supplier =>
                 search == null ||
-                supplier.Name.Contains(search) ||
-                supplier.ContactName.Contains(search))
+                supplier.Name.Contains(search))
             .OrderBy(supplier => supplier.Name)
             .ThenBy(supplier => supplier.Id)
             .Select(supplier => new
             {
                 supplier.Id,
                 supplier.Name,
-                supplier.ContactName,
-                supplier.ContactEmail,
+                supplier.ProtectedContact,
                 supplier.LeadTimeDays,
                 supplier.Active
             })
             .ToPagedListAsync(accessor, cancellationToken);
+        var user = accessor.HttpContext!.User;
+        var allowed = user.IsInRole(nameof(AccessRole.Administrator)) || user.IsInRole(nameof(AccessRole.ProcurementOfficer));
+        return page.Select(row =>
+        {
+            var contact = allowed ? protection.Read(row.Id, row.ProtectedContact) : null;
+            return new SupplierView(
+                row.Id,
+                row.Name,
+                contact?.Name,
+                contact?.Email,
+                row.LeadTimeDays,
+                row.Active);
+        }).ToArray();
+    }
 
     public Task<Supplier?> FindSupplier(Guid id, CancellationToken cancellationToken = default) =>
         context.Suppliers.SingleOrDefaultAsync(supplier => supplier.Id == id, cancellationToken);
@@ -37,7 +52,7 @@ internal sealed class SupplierRepository(
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>
         context.Products.AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
 
-    public async Task<object?> ResolveEffectivePrice(
+    public async Task<SupplierPriceView?> ResolveEffectivePrice(
         Guid supplierId,
         Guid productId,
         DateOnly asOfDate,
@@ -50,15 +65,13 @@ internal sealed class SupplierRepository(
                 price.EffectiveFrom <= asOfDate &&
                 (price.EffectiveTo == null || price.EffectiveTo >= asOfDate))
             .OrderByDescending(price => price.EffectiveFrom)
-            .Select(price => new
-            {
+            .Select(price => new SupplierPriceView(
                 price.Id,
                 price.SupplierId,
                 price.ProductId,
                 price.UnitPrice,
                 price.EffectiveFrom,
-                price.EffectiveTo
-            })
+                price.EffectiveTo))
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<(int Total, int OnTime, int Complete)> GetDeliveryCounts(

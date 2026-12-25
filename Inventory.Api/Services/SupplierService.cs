@@ -6,7 +6,7 @@ using Inventory.Api.Services.Interfaces;
 
 namespace Inventory.Api.Services;
 
-internal sealed class SupplierService(ISupplierRepository repository) : ISupplierService
+internal sealed class SupplierService(ISupplierRepository repository, ContactProtection protection) : ISupplierService
 {
     internal static SupplierScorecard ComputeScorecard(
         Guid supplierId,
@@ -25,7 +25,7 @@ internal sealed class SupplierService(ISupplierRepository repository) : ISupplie
         return new SupplierScorecard(supplierId, total, onTimePct, completePct, overall);
     }
 
-    public Task<object> List(string? search, CancellationToken cancellationToken = default) =>
+    public Task<IEnumerable<SupplierView>> List(string? search, CancellationToken cancellationToken = default) =>
         repository.ListSuppliers(search, cancellationToken);
 
     public async Task<Guid> Save(
@@ -44,8 +44,7 @@ internal sealed class SupplierService(ISupplierRepository repository) : ISupplie
             };
 
         supplier.Name = Lookup.Name(input.Name);
-        supplier.ContactName = Lookup.Name(input.ContactName);
-        supplier.ContactEmail = input.ContactEmail.Trim();
+        protection.Set(supplier, Lookup.Name(input.ContactName), input.ContactEmail);
         supplier.LeadTimeDays = input.LeadTimeDays;
 
         if (!id.HasValue)
@@ -85,7 +84,7 @@ internal sealed class SupplierService(ISupplierRepository repository) : ISupplie
         return price.Id;
     }
 
-    public async Task<object> EffectivePrice(
+    public async Task<SupplierPriceView> EffectivePrice(
         Guid supplierId,
         Guid productId,
         DateOnly asOfDate,

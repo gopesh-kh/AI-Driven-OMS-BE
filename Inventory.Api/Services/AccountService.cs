@@ -20,7 +20,7 @@ internal sealed class AccountService(
 {
     internal const string CookieName = "oms-refresh";
     private const string ForgotPasswordMessage =
-        "If an active account matches that email, a password reset instruction has been generated.";
+        "Contact your administrator to verify your identity and request a reset code.";
 
     private static string Secret() => Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
 
@@ -72,8 +72,23 @@ internal sealed class AccountService(
             : Result.Ok();
     }
 
-    public async Task<ForgotPasswordResponse> ForgotPassword(
-        ForgotPasswordRequest input,
+    public Task<ForgotPasswordResponse> ForgotPassword(
+        ForgotPasswordRequest input, CancellationToken cancellationToken = default) =>
+        environment.IsEnvironment("Local")
+            ? IssueRecovery(input, null, cancellationToken)
+            : Task.FromResult(new ForgotPasswordResponse(ForgotPasswordMessage));
+
+    public Task<ForgotPasswordResponse> AdminReset(
+        ForgotPasswordRequest input, CancellationToken cancellationToken = default)
+    {
+        var user = accessor.HttpContext?.User;
+        if (user?.IsInRole(nameof(AccessRole.Administrator)) != true || user.FindFirst("sub")?.Value is not { } actor)
+            throw new WorkflowError("Administrator access required.", StatusCodes.Status403Forbidden);
+        return IssueRecovery(input, actor, cancellationToken);
+    }
+
+    private async Task<ForgotPasswordResponse> IssueRecovery(
+        ForgotPasswordRequest input, string? actor,
         CancellationToken cancellationToken = default)
     {
         var account = await accounts.ByEmail(input.Email.Trim(), cancellationToken);
@@ -83,9 +98,10 @@ internal sealed class AccountService(
         }
 
         var token = await accounts.GeneratePasswordResetToken(account);
-        Record(account, "ForgotPassword");
-        var localToken = environment.IsEnvironment("Local") ? token : null;
-        return new ForgotPasswordResponse(ForgotPasswordMessage, localToken);
+        Record(account, actor is null ? "ForgotPassword" : "AdminReset", actor);
+        if (!await accounts.Update(account))
+            throw new WorkflowError("Account changed.", StatusCodes.Status409Conflict);
+        return new ForgotPasswordResponse(ForgotPasswordMessage, token);
     }
 
     public async Task<Result> ResetPassword(

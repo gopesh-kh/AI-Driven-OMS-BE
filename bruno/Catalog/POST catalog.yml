@@ -1,0 +1,33 @@
+info:
+  name: POST catalog
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/catalog"
+  body:
+    type: json
+    data: |-
+      {
+        "sku": "{{sku}}",
+        "name": "{{name}}",
+        "category": "Hardware",
+        "unit": "EA",
+        "price": 10
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

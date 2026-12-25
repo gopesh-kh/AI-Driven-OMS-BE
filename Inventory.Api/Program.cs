@@ -11,6 +11,13 @@ public partial class Program
         await using var app = builder.Build();
         if(args.Contains("--init-admin"))
         { await Helpers.Bootstrap.InitializeAsync(app); return; }
+        if (args.Contains("--protect-contacts"))
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            using var audit = new Helpers.OfflineAuditScope(scope.ServiceProvider, "contact-backfill");
+            await scope.ServiceProvider.GetRequiredService<Repositories.ContactMigration>().RunAsync();
+            return;
+        }
         Startup.Configure(app);
         await app.RunAsync();
     }

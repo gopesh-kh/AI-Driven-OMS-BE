@@ -22,7 +22,7 @@ public readonly record struct PageQuery
     public int PageSize { get; }
 
     /// <summary>SQL row offset calculated from <see cref="Page"/> and <see cref="PageSize"/>.</summary>
-    public int Skip => (Page - 1) * PageSize;
+    public int Skip => (int)Math.Min(int.MaxValue, (long)(Page - 1) * PageSize);
 
     /// <summary>Creates a clamped pagination query.</summary>
     public PageQuery(int page = DefaultPage, int pageSize = DefaultPageSize)

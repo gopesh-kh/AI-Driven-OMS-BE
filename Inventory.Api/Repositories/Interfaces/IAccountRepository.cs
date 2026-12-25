@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Persistence;
 
 namespace Inventory.Api.Repositories.Interfaces;
@@ -9,7 +10,7 @@ internal interface IAccountRepository
     Task<Account?> BySession(string digest, CancellationToken cancellationToken = default);
     Task<Account?> ById(string id, CancellationToken cancellationToken = default);
     Task<bool> HasActiveSession(string accountId, Guid sessionId, CancellationToken cancellationToken = default);
-    Task<object> List(CancellationToken cancellationToken = default);
+    Task<IEnumerable<UserView>> List(CancellationToken cancellationToken = default);
     Task<string?> CreateWithPassword(Account account, string password);
     Task<bool> Verify(Account account, string password);
     Task<bool> Update(Account account);

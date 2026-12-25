@@ -5,7 +5,6 @@ using Inventory.Api.Dtos;
 using Inventory.Api.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,18 +15,14 @@ public sealed class IdentityTests
     [Fact]
     public async Task SignUpLoginForgotResetAndSessionRotationWork()
     {
-        var connection =
-            $"Server=(localdb)\\MSSQLLocalDB;Database=OmsTest{Guid.NewGuid():N};Integrated Security=True;TrustServerCertificate=True";
+        await using var store = new TestDatabase("OmsTest");
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseEnvironment("Local").UseSetting("ConnectionStrings:Accounts", connection));
+            builder.UseEnvironment("Local").UseSetting("ConnectionStrings:Accounts", store.Connection));
         using var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var scope = factory.Services.CreateScope();
         var database = scope.ServiceProvider.GetRequiredService<AccountsContext>();
-        Assert.Equal(
-            new SqlConnectionStringBuilder(connection).InitialCatalog,
-            database.Database.GetDbConnection().Database);
-        await database.Database.MigrateAsync();
+        await store.InitializeAsync(database);
 
         var root = "/api/v1/auth/";
         var username = "newuser";

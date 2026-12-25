@@ -15,7 +15,12 @@ internal static class Bootstrap
             throw new InvalidOperationException("Identity store already initialized.");
         var password = Console.ReadLine();
         ArgumentException.ThrowIfNullOrWhiteSpace(password);
-        var result = await users.CreateAsync(new Account { UserName = "admin", Access = AccessRole.Administrator }, password);
+        var result = await users.CreateAsync(new Account
+        {
+            UserName = "admin",
+            Email = app.Configuration["Identity:BootstrapEmail"] ?? throw new InvalidOperationException("Configure Identity:BootstrapEmail."),
+            Access = AccessRole.Administrator
+        }, password);
         if(!result.Succeeded)
             throw new InvalidOperationException("Admin creation failed. Check password requirements.");
     }

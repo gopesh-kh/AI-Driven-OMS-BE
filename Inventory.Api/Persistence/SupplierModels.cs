@@ -7,6 +7,8 @@ internal sealed class Supplier : Record
     [MaxLength(100)]
     public required string Name { get; set; }
 
+    public string? ProtectedContact { get; set; }
+
     [MaxLength(100)]
     public required string ContactName { get; set; }
 

@@ -18,7 +18,7 @@ internal sealed class CatalogService(ICatalogRepository repository) : ICatalogSe
         }
     }
 
-    public Task<object> List(string? search) => repository.ListProducts(search);
+    public Task<IEnumerable<ProductView>> List(string? search) => repository.ListProducts(search);
 
     public async Task<Guid> Save(ProductInput input, Guid? id)
     {

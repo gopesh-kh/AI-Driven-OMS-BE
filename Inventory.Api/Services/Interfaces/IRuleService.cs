@@ -6,7 +6,7 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IRuleService
 {
     /// <summary>List rule definitions ordered by kind and latest version.</summary>
-    Task<object> ListRules(CancellationToken cancellationToken = default);
+    Task<IEnumerable<RuleView>> ListRules(CancellationToken cancellationToken = default);
 
     /// <summary>Publish a new version of a rule, deactivating the previous active version.</summary>
     Task<Guid> PublishRule(RuleInput input, CancellationToken cancellationToken = default);
@@ -17,7 +17,7 @@ public interface IRuleService
         CancellationToken cancellationToken = default);
 
     /// <summary>List approval requests, optionally filtered by status.</summary>
-    Task<object> ListApprovals(string? status, CancellationToken cancellationToken = default);
+    Task<IEnumerable<ApprovalView>> ListApprovals(string? status, CancellationToken cancellationToken = default);
 
     /// <summary>Approve or reject a pending request, verifying the expected rule version.</summary>
     Task Decide(Guid id, ApprovalDecisionInput input, CancellationToken cancellationToken = default);

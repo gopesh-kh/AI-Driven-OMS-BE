@@ -6,10 +6,32 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Api.Repositories;
 
-internal sealed class InsightsRepository(
+internal sealed partial class InsightsRepository(
     InventoryContext context,
     IHttpContextAccessor accessor) : IInsightsRepository
 {
+    public Task<List<DemandHistory>> Demand(Guid? warehouse, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var start = now.AddDays(-364);
+        var seasonalStart = now.AddDays(-392);
+        var previous = now.AddDays(-56);
+        var older = now.AddDays(-84);
+        var midpoint = now.AddDays(-28);
+        return (from movement in context.Movements.AsNoTracking()
+                join product in context.Products.AsNoTracking() on movement.ProductId equals product.Id
+                where movement.Reason == "ship" && movement.CreatedAt >= seasonalStart && movement.CreatedAt <= now
+                    && (warehouse == null || movement.WarehouseId == warehouse)
+                group movement by product.Sku into history
+                orderby history.Sum(row => -(long)row.Delta) descending, history.Key
+                select new DemandHistory(history.Key,
+                    history.Sum(row => row.CreatedAt >= midpoint ? -(long)row.Delta : 0L),
+                    history.Sum(row => row.CreatedAt >= previous && row.CreatedAt < midpoint ? -(long)row.Delta : 0L),
+                    history.Sum(row => row.CreatedAt >= older && row.CreatedAt < previous ? -(long)row.Delta : 0L),
+                    history.Sum(row => row.CreatedAt >= start && row.CreatedAt < start.AddDays(28) ? -(long)row.Delta : 0L),
+                    history.Sum(row => row.CreatedAt >= seasonalStart && row.CreatedAt < start ? -(long)row.Delta : 0L)))
+            .Take(5).ToListAsync(cancellationToken);
+    }
+
     public async Task<DashboardSummary> GetDashboardAsync(
         Guid? warehouseFilter,
         CancellationToken cancellationToken = default)
@@ -33,6 +55,7 @@ internal sealed class InsightsRepository(
             .CountAsync(supplier => supplier.Active, cancellationToken);
         var pendingApprovals = await context.ApprovalRequests
             .AsNoTracking()
+            .Where(item => warehouseFilter == null || item.WarehouseId == warehouseFilter)
             .CountAsync(item => item.Status == ApprovalStatus.Pending, cancellationToken);
         var openPos = await context.PurchaseOrders
             .AsNoTracking()
@@ -68,23 +91,21 @@ internal sealed class InsightsRepository(
             openOrders);
     }
 
-    public async Task<object> ListAuditAsync(
+    public async Task<IEnumerable<AuditView>> ListAuditAsync(
         string? entity,
         CancellationToken cancellationToken = default) =>
         await context.History
             .AsNoTracking()
             .Where(entry => entity == null || entry.Entity == entity)
             .OrderByDescending(entry => entry.At)
-            .Select(entry => new
-            {
+            .Select(entry => new AuditView(
                 entry.Id,
                 entry.RecordId,
                 entry.Entity,
                 entry.Actor,
                 entry.Action,
                 entry.TraceId,
-                entry.At
-            })
+                entry.At))
             .ToPagedListAsync(accessor, cancellationToken);
 
     public async Task<List<ValuationReportRow>> GetValuationReportAsync(
@@ -103,6 +124,5 @@ internal sealed class InsightsRepository(
                 balance.OnHand,
                 product.Price,
                 balance.OnHand * product.Price))
-            .Take(500)
             .ToListAsync(cancellationToken);
 }

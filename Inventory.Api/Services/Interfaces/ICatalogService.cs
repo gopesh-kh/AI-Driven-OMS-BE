@@ -6,7 +6,7 @@ namespace Inventory.Api.Services.Interfaces;
 public interface ICatalogService
 {
     /// <summary>Search products by name or SKU.</summary>
-    Task<object> List(string? search);
+    Task<IEnumerable<ProductView>> List(string? search);
 
     /// <summary>Create or update a product record.</summary>
     Task<Guid> Save(ProductInput input, Guid? id);

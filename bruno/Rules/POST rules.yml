@@ -1,0 +1,32 @@
+info:
+  name: POST rules
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/rules"
+  body:
+    type: json
+    data: |-
+      {
+        "kind": "PoApprovalAmount",
+        "threshold": 5000,
+        "unit": "USD",
+        "description": "Require admin approval for purchase orders above 5000 USD."
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

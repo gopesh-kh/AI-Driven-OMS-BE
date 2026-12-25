@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
@@ -9,7 +10,7 @@ internal sealed class CatalogRepository(
     InventoryContext context,
     IHttpContextAccessor accessor) : ICatalogRepository
 {
-    public async Task<object> ListProducts(
+    public async Task<IEnumerable<ProductView>> ListProducts(
         string? search,
         CancellationToken cancellationToken = default)
     {
@@ -21,15 +22,13 @@ internal sealed class CatalogRepository(
                 product.Sku.Contains(search))
             .OrderBy(product => product.Sku)
             .ThenBy(product => product.Id)
-            .Select(product => new
-            {
+            .Select(product => new ProductView(
                 product.Id,
                 product.Sku,
                 product.Name,
                 product.Category,
                 product.Unit,
-                product.Price
-            })
+                product.Price))
             .ToPagedListAsync(accessor, cancellationToken);
     }
 

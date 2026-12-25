@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using System.Data;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
@@ -21,7 +22,7 @@ internal sealed class InventoryRepository(
                 (productId == null || row.ProductId == productId) &&
                 (asOf == null || row.CreatedAt <= asOf));
 
-    public async Task<object> ListBalances(
+    public async Task<IEnumerable<BalanceView>> ListBalances(
         Guid? warehouseFilter,
         Guid? productId,
         DateTimeOffset? asOf,
@@ -29,21 +30,19 @@ internal sealed class InventoryRepository(
     {
         return await ScopedMovements(warehouseFilter, productId, asOf)
             .GroupBy(row => new { row.WarehouseId, row.SiteId, row.ProductId })
-            .Select(group => new
-            {
+            .OrderBy(group => group.Key.SiteId)
+            .ThenBy(group => group.Key.ProductId)
+            .Select(group => new BalanceView(
                 group.Key.WarehouseId,
                 group.Key.SiteId,
                 group.Key.ProductId,
-                OnHand = group.Sum(row => (long)row.Delta),
-                Reserved = group.Sum(row => (long)row.Held),
-                Available = group.Sum(row => (long)row.Delta - row.Held)
-            })
-            .OrderBy(row => row.SiteId)
-            .ThenBy(row => row.ProductId)
+                group.Sum(row => (long)row.Delta),
+                group.Sum(row => (long)row.Held),
+                group.Sum(row => (long)row.Delta - row.Held)))
             .ToPagedListAsync(accessor, cancellationToken);
     }
 
-    public async Task<object> ListLedger(
+    public async Task<IEnumerable<LedgerView>> ListLedger(
         Guid? warehouseFilter,
         Guid? productId,
         CancellationToken cancellationToken = default)
@@ -51,8 +50,7 @@ internal sealed class InventoryRepository(
         return await ScopedMovements(warehouseFilter, productId, null)
             .OrderByDescending(row => row.CreatedAt)
             .ThenBy(row => row.Id)
-            .Select(row => new
-            {
+            .Select(row => new LedgerView(
                 row.ProductId,
                 row.WarehouseId,
                 row.SiteId,
@@ -61,8 +59,7 @@ internal sealed class InventoryRepository(
                 row.Reason,
                 row.Reference,
                 row.CreatedAt,
-                row.CreatedBy
-            })
+                row.CreatedBy))
             .ToPagedListAsync(accessor, cancellationToken);
     }
 
@@ -95,15 +92,16 @@ internal sealed class InventoryRepository(
                 ? accessor.HttpContext!.RequestAborted
                 : cancellationToken);
 
-    public async Task<T> ExecuteSerializable<T>(
+    public async Task<T> ExecuteAtomic<T>(
         Func<Task<T>> operation,
         CancellationToken cancellationToken = default)
     {
         var token = cancellationToken == default
             ? accessor.HttpContext!.RequestAborted
             : cancellationToken;
+        // Row versions protect balance and order updates. Unique references prevent double posting without range-lock upgrades.
         await using var transaction = await context.Database.BeginTransactionAsync(
-            IsolationLevel.Serializable,
+            IsolationLevel.ReadCommitted,
             token);
         var response = await operation();
         await transaction.CommitAsync(token);

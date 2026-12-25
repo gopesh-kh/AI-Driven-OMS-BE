@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
@@ -9,7 +10,7 @@ internal sealed class PurchaseOrderRepository(
     InventoryContext context,
     IHttpContextAccessor accessor) : IPurchaseOrderRepository
 {
-    public async Task<object> ListOrders(
+    public async Task<IEnumerable<PurchaseOrderView>> ListOrders(
         Guid? warehouseFilter,
         CancellationToken cancellationToken = default) =>
         await context.PurchaseOrders
@@ -17,8 +18,7 @@ internal sealed class PurchaseOrderRepository(
             .Where(order => warehouseFilter == null || order.WarehouseId == warehouseFilter)
             .OrderByDescending(order => order.CreatedAt)
             .ThenBy(order => order.Id)
-            .Select(order => new
-            {
+            .Select(order => new PurchaseOrderView(
                 order.Id,
                 order.SupplierId,
                 order.WarehouseId,
@@ -27,15 +27,14 @@ internal sealed class PurchaseOrderRepository(
                 order.OrderedQuantity,
                 order.ReceivedQuantity,
                 order.ReturnedQuantity,
-                NetReceived = order.ReceivedQuantity - order.ReturnedQuantity,
+                order.ReceivedQuantity - order.ReturnedQuantity,
                 order.UnitPrice,
-                TotalAmount = order.OrderedQuantity * order.UnitPrice,
-                Status = order.Status.ToString(),
+                order.OrderedQuantity * order.UnitPrice,
+                order.Status.ToString(),
                 order.RequestReference,
                 order.ApprovedBy,
                 order.ApprovedAt,
-                order.SentAt
-            })
+                order.SentAt))
             .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<PurchaseOrder?> FindOrder(Guid id, CancellationToken cancellationToken = default) =>
@@ -56,6 +55,8 @@ internal sealed class PurchaseOrderRepository(
 
     public Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default) =>
         context.Products.AsNoTracking().SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
+
+    public void AddMetric(SupplierDeliveryMetric metric) => context.SupplierDeliveryMetrics.Add(metric);
 
     public void AddOrder(PurchaseOrder order) => context.Add(order);
 

@@ -1,0 +1,7 @@
+variables:
+  - name: baseUrl
+    value: http://localhost:5173
+  - name: apiVersion
+    value: v1
+  - name: expectedStatus
+    value: "200"

@@ -1,0 +1,30 @@
+info:
+  name: POST purchase-orders-return
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/purchase-orders/{{purchaseOrderId}}/return"
+  body:
+    type: json
+    data: |-
+      {
+        "quantity": 2,
+        "reference": "{{returnReferenceId}}"
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

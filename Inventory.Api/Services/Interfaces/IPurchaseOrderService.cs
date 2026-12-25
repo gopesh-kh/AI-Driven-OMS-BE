@@ -6,7 +6,7 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IPurchaseOrderService
 {
     /// <summary>List authorized purchase orders.</summary>
-    Task<object> List(CancellationToken cancellationToken = default);
+    Task<IEnumerable<PurchaseOrderView>> List(CancellationToken cancellationToken = default);
 
     /// <summary>Create a draft purchase order.</summary>
     Task<Guid> Create(PurchaseOrderInput input, CancellationToken cancellationToken = default);

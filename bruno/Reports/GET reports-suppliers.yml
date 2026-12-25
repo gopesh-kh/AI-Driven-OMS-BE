@@ -1,0 +1,14 @@
+info:
+  name: Supplier fulfillment for orders sent during the reporting period
+  type: http
+  seq: 4
+http:
+  method: GET
+  url: "{{baseUrl}}/api/{{apiVersion}}/reports/suppliers?days=90"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+runtime:
+  scripts:
+    - type: tests
+      code: test("Scoped rows", () => expect(res.getStatus()).to.equal(200));

@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -32,7 +33,7 @@ internal sealed class AccountRepository(
             account => account.Id == accountId && account.SessionId == sessionId && !account.Disabled,
             cancellationToken);
 
-    public async Task<object> List(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<UserView>> List(CancellationToken cancellationToken = default)
     {
         var records = await database.Users
             .AsNoTracking()
@@ -50,15 +51,13 @@ internal sealed class AccountRepository(
             })
             .ToListAsync(cancellationToken);
 
-        return records.Select(user => new
-        {
-            user.Id,
-            user.UserName,
-            user.Email,
-            Role = user.Access.ToString(),
-            user.WarehouseId,
-            user.Disabled
-        });
+        return records.Select(user => new UserView(
+                user.Id,
+                user.UserName,
+                user.Email,
+                user.Access.ToString(),
+                user.WarehouseId,
+                user.Disabled));
     }
 
     public async Task<string?> CreateWithPassword(Account account, string password)

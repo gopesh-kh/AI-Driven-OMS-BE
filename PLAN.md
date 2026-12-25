@@ -1,6 +1,30 @@
 # Inventory management — AI-Driven-OMS-BE plan
 
-Confirmed source — AI_Driven_Inventory_Management_System.pdf, 11 pages. Pages 1–6 define roles, modules and workflows. Pages 7–9 define reporting, rules, notifications and AI. Pages 10–11 specify the solution constraints. The future scope on pages 9–10 stays outside this release, including autonomous purchasing, anomaly detection, scanning, batch tracking, custom ML and microservices. User decisions override the brief. Use Microsoft SQL Server with EF Core and support Gemini and OpenAI through separate backend adapters. Defer the notification module and scheduled email delivery. Keep manual report exports, approval queues and on-screen stock indicators. Use admin-generated invitation links without automated delivery.
+## Implementation review · 24 December 2026
+
+This table records the current local dev trees. The detailed sections below describe acceptance targets. See AUDIT.md for evidence and limits.
+
+| Module | Implemented and exercised | Remaining release checks or roadmap |
+|---|---|---|
+| 1 Foundation | Release build, EF migrations, fresh bootstrap, real Chrome login and two viewport sizes | Additional browsers and devices |
+| 2 Identity | Signup, rotation, revocation, Local and administrator-assisted recovery | Operational verification of the owner's identity before handing over a code |
+| 3 Administration | Five-role SQL tests, reassignment revokes the old session, warehouse scope | Site hierarchy acceptance across real data |
+| 4 Catalog | Products, duplicate SKU rejection, pricing and threshold validation | Full pricing matrix |
+| 5 Inventory | Ledger conservation, reservation races, replay and rollback | Sustained load and performance baselines |
+| 6 Rules | Versions, evaluation, decisions, PO threshold enforced at submission and approval | Other rule kinds remain independently evaluated |
+| 7 Suppliers | Encrypted contacts, procurement access, price selection, receipt-based scorecards | Historical metrics before this change are not reconstructed |
+| 8 Purchasing | Approvals, partial receipts, concurrent retries, returns and menu actions | End-user walkthrough |
+| 9 Transfers | Approve, dispatch, receive and reconcile short deliveries through additional receipts | Loss write-off policy requires business review |
+| 10 Orders | Backorder allocation, partial dispatch, cancellation, shipment, bounded returns, contact privacy | Accounting and refund workflows outside this audit |
+| 11 Counts | Entry, approval, stale guards, stock effects and menu actions | Physical recount sign-off |
+| 12 Dashboard and audit | Warehouse totals, approval isolation, protected history, desktop and mobile accessibility smoke tests | Extended keyboard and screen reader review |
+| 13 Reports | 501-row valuation and totals, CSV escaping, authenticated download, browser spreadsheet and print options | Broader reporting suite below |
+| 14 Assistant | Local intent routing, optional Gemini and OpenAI concept explanations, simulated responses, safe logs | No live provider calls or paid access |
+| 15 Forecasts | Scoped shipment history, 28-day comparison and seven-day baseline | Seasonality, accuracy evaluation and selectable horizons |
+
+Notifications remain deferred. No publication authorized for this audit. Keep provider calls off unless verified free access is configured.
+
+Confirmed source — AI_Driven_Inventory_Management_System.pdf, 11 pages. Pages 1–6 define roles, modules and workflows. Pages 7–9 define reporting, rules, notifications and AI. Pages 10–11 specify the solution constraints. The future scope on pages 9–10 stays outside this release, including autonomous purchasing, anomaly detection, scanning, batch tracking, custom ML and microservices. User decisions override the brief. Use Microsoft SQL Server with EF Core and support Gemini and OpenAI through separate backend adapters. Defer the notification module and scheduled email delivery. Keep manual report exports, approval queues and on-screen stock indicators. Use local ASP.NET Core Identity in a separate SQL Server database with self-registration as Auditor and admin role assignment.
 
 ## Engineering defaults
 
@@ -17,7 +41,7 @@ Two days is the target for a working build. Run tests during development and res
 
 ## Permissions and contract
 
-- System administrator manages invitations, roles, permissions, master data, settings, rules and AI configuration, with complete oversight.
+- System administrator manages users, roles, permissions, master data, settings, rules and AI configuration, with complete oversight.
 - Warehouse manager operates within assigned warehouses for receipts, transfers, counts, adjustments, dispatch and local reports.
 - Procurement officer manages suppliers, prices, purchase orders, scorecards and supplier returns. Sales executive manages customers, orders, reservations and returns.
 - Analyst or auditor reads inventory, ledger and audit, runs AI analysis and exports reports. No transactional writes.
@@ -50,11 +74,11 @@ Acceptance — Build both profiles. A missing required setting produces a safe d
 
 ### 2. Identity
 
-Backend — POST /auth/invitations, /register, /login, /refresh and /logout. Keep sensitive identity data outside the application database. Use opaque identity and session references with rotation and revocation. Enforce warehouse policies and audit writes.
+Backend — POST /auth/register, /auth/login, /auth/refresh, /auth/logout, /auth/forgot-password and /auth/reset-password. Keep sensitive identity data outside the application database. Use opaque identity and session references with rotation and revocation. Enforce warehouse policies and audit writes.
 
-Frontend — Invitation acceptance, login, session recovery, role navigation, denial and logout. Keep access tokens in memory.
+Frontend — Sign up, forgot password, reset password, login, session recovery, role navigation, denial and logout. Keep access tokens in memory.
 
-Acceptance — Reject reused invites and revoked refresh tokens. Deny warehouse B data to an A-only manager even by direct URL.
+Acceptance — Reject duplicate accounts, invalid reset tokens and revoked refresh tokens. Deny warehouse B data to an A-only manager even by direct URL.
 
 ### 3. Administration
 

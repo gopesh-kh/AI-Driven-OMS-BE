@@ -131,3 +131,27 @@ npm exec --yes --package=@usebruno/cli@4.4.0 -- bru run --env Local
 | `dotnet-ef` says missing connection string | Set `$env:ASPNETCORE_ENVIRONMENT = "Local"` in the current PowerShell window |
 | Build says `Inventory.Api.exe` is locked | Stop the running API / Visual Studio debug session before rebuilding or migrating |
 | Unexpected 4xx/5xx error | Match the response `X-Trace-Id` header with `Trace` in the Serilog console logs |
+
+## Verification and project status
+
+Read [the audit](AUDIT.md) for test boundaries, known issues and verification commands. The [implementation table](PLAN.md) separates working features from pending acceptance work.
+
+Integration tests create isolated LocalDB databases and remove their own generated databases on disposal. Use synthetic data only. For Bruno operations set accessToken, siteId, destinationSiteId and productId locally. Creation requests capture transferId, customerId, orderId and countId for later steps. Run writes only on a disposable environment.
+
+## Upgrading an existing local inventory
+
+Stop API writers during the upgrade. Apply the InventoryContext migrations above, then run the following from the backend repository under the same Windows account and content root as the API.
+
+```powershell
+dotnet run --project Inventory.Api --launch-profile Local -- --protect-contacts
+```
+
+This resumable offline operation processes active and archived contacts in batches. It verifies the encrypted payload before clearing legacy fields. Keep the ASP.NET Core Data Protection key ring and the protected lookup key under %LOCALAPPDATA%\Inventory\Keys backed up separately from the database. Use a durable shared key ring and shared Contacts:KeyDirectory for multiple replicas. Losing keys can make contacts unrecoverable. Never downgrade by dropping the protected columns after conversion.
+
+Administrators and procurement staff can read supplier contacts. Administrators and sales staff can read customer contacts. Supplier searches use organization names. Outside Local, verify the user's identity before using Administration → Issue recovery code. Send the code through an approved private channel, then leave the form. Never paste codes into logs or handoffs. Bootstrap uses Identity:BootstrapEmail on an empty Local store only.
+
+## Optional assistant explanations
+
+Assistant:Provider defaults to Local with DailyLimit zero. Gemini and OpenAI each require an approved Model, separately supplied ApiKey, NoCostAccessVerified and a positive per-process daily limit. Keep these disabled without independently enforced zero-cost access. The process counter resets on restart. Never commit a key. Only a recognized intent label leaves the API. Shipment estimates and totals stay local.
+
+Bruno uses OpenCollection YAML. Configure recoveryEmail locally for administrator reset. Order actions use orderId. Use separate scenarios for cancellation and full shipment. Never run write sequences on shared stores.

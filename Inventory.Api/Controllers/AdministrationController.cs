@@ -9,12 +9,19 @@ namespace Inventory.Api.Controllers;
 
 /// <summary>Authorized administration workflows.</summary>
 [ApiController]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
 [Authorize]
 [Route(ApiConstants.AdministrationRoute)]
 public sealed class AdministrationController(IAdministrationService service) : ControllerBase
 {
     /// <summary>List authorized warehouse hierarchy.</summary>
     [HttpGet("sites")]
+    [ProducesResponseType<IEnumerable<SiteView>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Sites(Guid? warehouseId)
     {
         var result = await service.Sites(warehouseId);
@@ -24,17 +31,19 @@ public sealed class AdministrationController(IAdministrationService service) : C
     /// <summary>Create a warehouse, zone or location.</summary>
     [Authorize(Roles = "Administrator")]
     [HttpPost("sites")]
+    [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(SiteInput input)
     {
         var result = await service.Create(input);
         return result.IsSuccess
-            ? StatusCode(StatusCodes.Status201Created, new { id = result.Value })
+            ? StatusCode(StatusCodes.Status201Created, new IdentifierResponse(result.Value))
             : this.ToProblem(result.Error!);
     }
 
     /// <summary>Archive a leaf site without removing history.</summary>
     [Authorize(Roles = "Administrator")]
     [HttpDelete("sites/{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Archive(Guid id)
     {
         var result = await service.Archive(id);
@@ -44,11 +53,13 @@ public sealed class AdministrationController(IAdministrationService service) : C
     /// <summary>Review account access and roles.</summary>
     [Authorize(Roles = "Administrator")]
     [HttpGet("users")]
-    public Task<object> Users() => service.Users();
+    [ProducesResponseType<IEnumerable<UserView>>(StatusCodes.Status200OK)]
+    public Task<IEnumerable<UserView>> Users() => service.Users();
 
     /// <summary>Change user role, warehouse assignment or status and invalidate existing sessions.</summary>
     [Authorize(Roles = "Administrator")]
     [HttpPut("users/{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Assign(string id, Assignment input)
     {
         var result = await service.Assign(id, input);

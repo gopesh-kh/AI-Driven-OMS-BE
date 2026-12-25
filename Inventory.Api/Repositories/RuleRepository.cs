@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
@@ -7,50 +8,48 @@ namespace Inventory.Api.Repositories;
 
 internal sealed class RuleRepository(
     InventoryContext context,
-    IHttpContextAccessor accessor) : IRuleRepository
+    IHttpContextAccessor accessor,
+    Scope scope) : IRuleRepository
 {
-    public async Task<object> ListRules(CancellationToken cancellationToken = default) =>
+    public async Task<IEnumerable<RuleView>> ListRules(CancellationToken cancellationToken = default) =>
         await context.RuleDefinitions
             .AsNoTracking()
             .OrderBy(rule => rule.Kind)
             .ThenByDescending(rule => rule.RuleVersion)
-            .Select(rule => new
-            {
+            .Select(rule => new RuleView(
                 rule.Id,
-                Kind = rule.Kind.ToString(),
+                rule.Kind.ToString(),
                 rule.RuleVersion,
                 rule.Threshold,
                 rule.Unit,
                 rule.Description,
                 rule.Active,
                 rule.CreatedAt,
-                rule.CreatedBy
-            })
+                rule.CreatedBy))
             .ToPagedListAsync(accessor, cancellationToken);
 
-    public async Task<object> ListApprovals(
+    public async Task<IEnumerable<ApprovalView>> ListApprovals(
         ApprovalStatus? status,
         CancellationToken cancellationToken = default) =>
         await context.ApprovalRequests
             .AsNoTracking()
+            .Where(item => scope.Warehouse == null || item.WarehouseId == scope.Warehouse)
             .Where(item => status == null || item.Status == status)
             .OrderByDescending(item => item.CreatedAt)
             .ThenBy(item => item.Id)
-            .Select(item => new
-            {
+            .Select(item => new ApprovalView(
                 item.Id,
-                RuleKind = item.RuleKind.ToString(),
+                item.RuleKind.ToString(),
                 item.RuleVersion,
                 item.ReferenceId,
                 item.WarehouseId,
                 item.Value,
                 item.Threshold,
-                Status = item.Status.ToString(),
+                item.Status.ToString(),
                 item.Reason,
                 item.DecidedBy,
                 item.DecidedAt,
-                item.CreatedAt
-            })
+                item.CreatedAt))
             .ToPagedListAsync(accessor, cancellationToken);
 
     public Task<RuleDefinition?> FindActiveRule(

@@ -7,7 +7,7 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IAdministrationService
 {
     /// <summary>List authorized warehouse hierarchy.</summary>
-    Task<Result<object>> Sites(Guid? warehouseId);
+    Task<Result<IEnumerable<SiteView>>> Sites(Guid? warehouseId);
 
     /// <summary>Create a warehouse, zone or location.</summary>
     Task<Result<Guid>> Create(SiteInput input);
@@ -16,7 +16,7 @@ public interface IAdministrationService
     Task<Result> Archive(Guid id);
 
     /// <summary>List registered accounts with their roles and warehouse assignments.</summary>
-    Task<object> Users();
+    Task<IEnumerable<UserView>> Users();
 
     /// <summary>Change user role, warehouse assignment or disabled status.</summary>
     Task<Result> Assign(string id, Assignment input);

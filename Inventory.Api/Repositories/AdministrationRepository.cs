@@ -1,3 +1,4 @@
+using Inventory.Api.Dtos;
 using Inventory.Api.Helpers;
 using Inventory.Api.Persistence;
 using Inventory.Api.Repositories.Interfaces;
@@ -9,7 +10,7 @@ internal sealed class AdministrationRepository(
     InventoryContext context,
     IHttpContextAccessor accessor) : IAdministrationRepository
 {
-    public async Task<object> ListSites(
+    public async Task<IEnumerable<SiteView>> ListSites(
         Guid? warehouseFilter,
         CancellationToken cancellationToken = default)
     {
@@ -18,14 +19,12 @@ internal sealed class AdministrationRepository(
             .Where(site => warehouseFilter == null || site.WarehouseId == warehouseFilter)
             .OrderBy(site => site.Name)
             .ThenBy(site => site.Id)
-            .Select(site => new
-            {
+            .Select(site => new SiteView(
                 site.Id,
                 site.Name,
                 site.Kind,
                 site.ParentId,
-                site.WarehouseId
-            })
+                site.WarehouseId))
             .ToPagedListAsync(accessor, cancellationToken);
     }
 

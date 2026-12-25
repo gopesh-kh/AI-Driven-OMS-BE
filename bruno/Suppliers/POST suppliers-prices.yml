@@ -1,0 +1,32 @@
+info:
+  name: POST suppliers-prices
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/suppliers/{{supplierId}}/prices"
+  body:
+    type: json
+    data: |-
+      {
+        "productId": "{{productId}}",
+        "unitPrice": 24.5,
+        "effectiveFrom": "2026-01-01",
+        "effectiveTo": null
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
