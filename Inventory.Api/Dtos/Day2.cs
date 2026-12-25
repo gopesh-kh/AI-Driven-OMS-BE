@@ -49,7 +49,11 @@ public sealed record DashboardSummary(
     int PendingApprovals,
     int OpenPurchaseOrders,
     int InTransitTransfers,
-    int OpenSalesOrders);
+    int OpenSalesOrders,
+    decimal StockValue,
+    long ShippedLast30Days,
+    long ShippedPrior30Days,
+    int Shortages);
 
 /// <summary>Valuation report row per product and warehouse.</summary>
 public sealed record ValuationReportRow(

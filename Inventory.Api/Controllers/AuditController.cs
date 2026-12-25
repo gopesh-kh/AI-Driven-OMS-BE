@@ -19,6 +19,6 @@ public sealed class AuditController(IInsightsService service) : ControllerBase
     /// <summary>List latest audit history entries, optionally filtered by entity type.</summary>
     [HttpGet]
     [ProducesResponseType<IEnumerable<AuditView>>(StatusCodes.Status200OK)]
-    public Task<IEnumerable<AuditView>> List(string? entity, CancellationToken cancellationToken) =>
-        service.ListAuditAsync(entity, cancellationToken);
+    public Task<IEnumerable<AuditView>> List(string? entity, Guid? recordId, string? action, CancellationToken cancellationToken) =>
+        service.ListAuditAsync(entity, recordId, action, cancellationToken);
 }

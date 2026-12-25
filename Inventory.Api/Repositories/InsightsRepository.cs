@@ -8,6 +8,7 @@ namespace Inventory.Api.Repositories;
 
 internal sealed partial class InsightsRepository(
     InventoryContext context,
+    TimeProvider clock,
     IHttpContextAccessor accessor) : IInsightsRepository
 {
     public Task<List<DemandHistory>> Demand(Guid? warehouse, DateTimeOffset now, CancellationToken cancellationToken)
@@ -79,6 +80,26 @@ internal sealed partial class InsightsRepository(
                     && order.Status != SalesOrderStatus.Cancelled,
                 cancellationToken);
 
+        var stockValue = await (from balance in context.Balances
+            join product in context.Products on balance.ProductId equals product.Id
+            where warehouseFilter == null || balance.WarehouseId == warehouseFilter
+            select balance.OnHand * product.Price).SumAsync(cancellationToken);
+
+        var now = clock.GetUtcNow();
+        var cutoff = now.AddDays(-30);
+        var sales = await context.Movements
+            .Where(row => row.Reason == "ship" && row.CreatedAt >= now.AddDays(-60) && row.CreatedAt <= now
+                && (warehouseFilter == null || row.WarehouseId == warehouseFilter))
+            .GroupBy(row => row.CreatedAt >= cutoff)
+            .Select(group => new { Recent = group.Key, Units = group.Sum(row => -(long)row.Delta) })
+            .ToDictionaryAsync(row => row.Recent, row => row.Units, cancellationToken);
+
+        var shortages = await context.StockLimits
+            .Where(limit => warehouseFilter == null || limit.WarehouseId == warehouseFilter)
+            .CountAsync(limit => context.Balances
+                .Where(balance => balance.ProductId == limit.ProductId && balance.WarehouseId == limit.WarehouseId)
+                .Sum(balance => (long)balance.OnHand - balance.Reserved) <= limit.Reorder, cancellationToken);
+
         return new DashboardSummary(
             onHand,
             reserved,
@@ -88,16 +109,25 @@ internal sealed partial class InsightsRepository(
             pendingApprovals,
             openPos,
             inTransit,
-            openOrders);
+            openOrders,
+            stockValue,
+            sales.GetValueOrDefault(true),
+            sales.GetValueOrDefault(false),
+            shortages);
     }
 
     public async Task<IEnumerable<AuditView>> ListAuditAsync(
         string? entity,
+        Guid? recordId,
+        string? action,
         CancellationToken cancellationToken = default) =>
         await context.History
             .AsNoTracking()
             .Where(entry => entity == null || entry.Entity == entity)
+            .Where(entry => recordId == null || entry.RecordId == recordId)
+            .Where(entry => action == null || entry.Action == action)
             .OrderByDescending(entry => entry.At)
+            .ThenBy(entry => entry.Id)
             .Select(entry => new AuditView(
                 entry.Id,
                 entry.RecordId,

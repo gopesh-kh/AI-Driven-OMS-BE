@@ -6,6 +6,19 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/api/{{apiVersion}}/audit"
+  params:
+    - name: entity
+      value: "{{auditEntity}}"
+      type: query
+      disabled: true
+    - name: action
+      value: "{{auditAction}}"
+      type: query
+      disabled: true
+    - name: recordId
+      value: "{{auditRecordId}}"
+      type: query
+      disabled: true
   auth:
     type: bearer
     token: "{{accessToken}}"

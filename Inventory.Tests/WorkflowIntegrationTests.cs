@@ -140,6 +140,13 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"orders/{id}/ship", new { })).StatusCode);
         await AssertStock(siteId, 3, 0);
         var response = await Post("ai/ask", new AiAskRequest("Forecast demand"));
+        var dashboard = await client.GetFromJsonAsync<DashboardSummary>("dashboard");
+        Assert.Equal(7, dashboard!.ShippedLast30Days);
+        Assert.Equal(0, dashboard.ShippedPrior30Days);
+        Assert.Equal(15m, dashboard.StockValue);
+        var audit = await client.GetFromJsonAsync<AuditView[]>($"audit?recordId={id}&action=Update");
+        Assert.NotEmpty(audit!);
+        Assert.All(audit!, row => Assert.Equal(id, row.RecordId));
         var rows = await client.GetFromJsonAsync<ActivityRow[]>("reports/activity?days=90");
         Assert.Equal(7, Assert.Single(rows!).Shipped);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("reports/activity?days=0")).StatusCode);

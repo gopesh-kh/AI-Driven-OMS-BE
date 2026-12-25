@@ -41,8 +41,8 @@ internal sealed class InsightsService(
     public Task<DashboardSummary> GetDashboardAsync(CancellationToken cancellationToken = default) =>
         repository.GetDashboardAsync(scope.Warehouse, cancellationToken);
 
-    public Task<IEnumerable<AuditView>> ListAuditAsync(string? entity, CancellationToken cancellationToken = default) =>
-        repository.ListAuditAsync(entity, cancellationToken);
+    public Task<IEnumerable<AuditView>> ListAuditAsync(string? entity, Guid? recordId, string? action, CancellationToken cancellationToken = default) =>
+        repository.ListAuditAsync(entity, recordId, action, cancellationToken);
 
     public Task<List<ValuationReportRow>> GetValuationReportAsync(
         CancellationToken cancellationToken = default) =>

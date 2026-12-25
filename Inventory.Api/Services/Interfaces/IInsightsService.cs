@@ -15,7 +15,7 @@ public interface IInsightsService
     Task<DashboardSummary> GetDashboardAsync(CancellationToken cancellationToken = default);
 
     /// <summary>List append-only non-sensitive audit history entries.</summary>
-    Task<IEnumerable<AuditView>> ListAuditAsync(string? entity, CancellationToken cancellationToken = default);
+    Task<IEnumerable<AuditView>> ListAuditAsync(string? entity, Guid? recordId, string? action, CancellationToken cancellationToken = default);
 
     /// <summary>Get scoped inventory valuation report rows.</summary>
     Task<List<ValuationReportRow>> GetValuationReportAsync(
