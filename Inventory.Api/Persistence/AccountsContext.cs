@@ -21,6 +21,8 @@ internal sealed class Account : IdentityUser
     public string? RefreshDigest { get; set; }
     public DateTimeOffset RefreshExpiry { get; set; }
     public Guid SessionId { get; set; }
+    public string? ResetOtpHash { get; set; }
+    public DateTimeOffset? ResetOtpExpiry { get; set; }
 }
 
 internal sealed class IdentityEvent

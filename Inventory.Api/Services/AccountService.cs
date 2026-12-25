@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Inventory.Api.Constants;
@@ -21,12 +22,19 @@ internal sealed class AccountService(
 {
     internal const string CookieName = "oms-refresh";
     private const string ForgotPasswordMessage =
-        "Contact your administrator to verify your identity and request a reset code.";
+        "If an account matches that email, a 4-digit reset OTP has been sent.";
+    private static readonly TimeSpan OtpLifetime = TimeSpan.FromMinutes(10);
 
     private static string Secret() => Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
 
+    private static string GenerateFourDigitOtp() =>
+        RandomNumberGenerator.GetInt32(1000, 10000).ToString(CultureInfo.InvariantCulture);
+
     private static string Digest(string value) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
+    private static string OtpDigest(string accountId, string otp) =>
+        Digest($"{accountId}:{otp.Trim()}");
 
     private void Record(Account account, string action, string? actor = null) =>
         accounts.Record(new IdentityEvent
@@ -98,7 +106,9 @@ internal sealed class AccountService(
             return new ForgotPasswordResponse(ForgotPasswordMessage);
         }
 
-        var token = await accounts.GeneratePasswordResetToken(account);
+        var otp = GenerateFourDigitOtp();
+        account.ResetOtpHash = OtpDigest(account.Id, otp);
+        account.ResetOtpExpiry = clock.GetUtcNow().Add(OtpLifetime);
         Record(account, actor is null ? "ForgotPassword" : "AdminReset", actor);
         if (!await accounts.Update(account))
             throw new WorkflowError("Account changed.", StatusCodes.Status409Conflict);
@@ -107,12 +117,12 @@ internal sealed class AccountService(
             await emailService.QueueAsync(
                 new EmailMessage(
                     account.Email,
-                    "Reset your Inventory OMS password",
-                    EmailTemplates.PasswordReset(token),
+                    "Your Inventory OMS password reset OTP",
+                    EmailTemplates.PasswordReset(otp),
                     "PasswordReset"),
                 cancellationToken);
         }
-        return new ForgotPasswordResponse(ForgotPasswordMessage, token);
+        return new ForgotPasswordResponse(ForgotPasswordMessage, otp);
     }
 
     public async Task<Result> ResetPassword(
@@ -120,16 +130,33 @@ internal sealed class AccountService(
         CancellationToken cancellationToken = default)
     {
         var account = await accounts.ByEmail(input.Email.Trim(), cancellationToken);
-        if (account is null || account.Disabled)
+        var submittedOtp = input.Token.Trim();
+        if (account is null || account.Disabled || string.IsNullOrEmpty(account.ResetOtpHash))
         {
-            return Result.Fail("Invalid reset token or email.", StatusCodes.Status400BadRequest);
+            return Result.Fail("Invalid or expired 4-digit OTP.", StatusCodes.Status400BadRequest);
         }
 
-        var failure = await accounts.ResetPassword(account, input.Token, input.NewPassword);
+        if (account.ResetOtpExpiry is null || account.ResetOtpExpiry <= clock.GetUtcNow())
+        {
+            return Result.Fail("Invalid or expired 4-digit OTP.", StatusCodes.Status400BadRequest);
+        }
+
+        var expectedBytes = Encoding.UTF8.GetBytes(account.ResetOtpHash);
+        var actualBytes = Encoding.UTF8.GetBytes(OtpDigest(account.Id, submittedOtp));
+        if (!CryptographicOperations.FixedTimeEquals(expectedBytes, actualBytes))
+        {
+            return Result.Fail("Invalid or expired 4-digit OTP.", StatusCodes.Status400BadRequest);
+        }
+
+        var internalToken = await accounts.GeneratePasswordResetToken(account);
+        var failure = await accounts.ResetPassword(account, internalToken, input.NewPassword);
         if (failure is not null)
         {
             return Result.Fail(failure, StatusCodes.Status400BadRequest);
         }
+
+        account.ResetOtpHash = null;
+        account.ResetOtpExpiry = null;
 
         account.RefreshDigest = null;
         account.SessionId = Guid.NewGuid();

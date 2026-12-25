@@ -20,15 +20,15 @@ public static class EmailTemplates
         </html>
         """;
 
-    /// <summary>Renders a password reset code notification.</summary>
-    public static string PasswordReset(string resetCode)
+    /// <summary>Renders a 4-digit password reset OTP notification.</summary>
+    public static string PasswordReset(string resetOtp)
     {
-        var encodedCode = WebUtility.HtmlEncode(resetCode);
+        var encodedOtp = WebUtility.HtmlEncode(resetOtp);
         return Wrap(
-            "Reset your password",
+            "Your password reset OTP",
             $"""
-            <p style="font-size:14px;line-height:1.6;">Use the reset code below to choose a new password for your account:</p>
-            <p style="font-size:16px;font-weight:600;background:#f1f5f9;padding:12px 16px;border-radius:8px;word-break:break-all;">{encodedCode}</p>
+            <p style="font-size:14px;line-height:1.6;">Enter this 4-digit OTP to choose a new password for your account. It expires in 10 minutes.</p>
+            <p style="font-size:32px;font-weight:700;letter-spacing:10px;text-align:center;background:#f1f5f9;padding:16px;border-radius:10px;margin:16px 0;">{encodedOtp}</p>
             <p style="font-size:13px;color:#475569;">If you did not request a password reset, you can safely ignore this email.</p>
             """);
     }
