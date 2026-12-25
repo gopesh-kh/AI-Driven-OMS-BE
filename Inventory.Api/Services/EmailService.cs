@@ -40,7 +40,7 @@ internal sealed partial class EmailService(
         using var client = new SmtpClient();
         var socketOptions = settings.UseStartTls
             ? SecureSocketOptions.StartTls
-            : SecureSocketOptions.Auto;
+            : SecureSocketOptions.None;
 
         await client.ConnectAsync(settings.Host, settings.Port, socketOptions, cancellationToken);
         if (!string.IsNullOrWhiteSpace(settings.Username))
