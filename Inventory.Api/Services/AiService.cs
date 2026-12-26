@@ -8,6 +8,7 @@ namespace Inventory.Api.Services;
 
 internal sealed partial class AiService(
     IInsightsRepository insightsRepository,
+    IAdministrationRepository administrationRepository,
     NarrativeService narratives,
     TimeProvider clock,
     ILogger<AiService> logger,
@@ -84,9 +85,17 @@ internal sealed partial class AiService(
                     rows.GroupBy(row => row.Sku).Select(group => (group.Key, Units: group.Sum(row => row.Shipped)))
                         .Where(row => row.Units > 0).OrderByDescending(row => row.Units).Take(10)
                         .Select(row => new AiInsightItem(row.Key, $"{row.Units}", "Units shipped")).ToList());
+            var sites = await administrationRepository.ListSites(warehouse, cancellationToken);
+            var siteNames = sites.ToDictionary(site => site.Id, site => site.Name);
             return new(intent, LocalFallbackSource, "Available stock at or below a configured reorder point.",
                 rows.Where(row => row.Available <= row.Reorder)
-                    .Select(row => new AiInsightItem($"{row.Sku} · {row.WarehouseId}", $"{row.Available}", $"Reorder at {row.Reorder}")).ToList());
+                    .Select(row =>
+                    {
+                        var warehouseName = siteNames.TryGetValue(row.WarehouseId, out var name)
+                            ? name
+                            : "Warehouse";
+                        return new AiInsightItem($"{row.Sku} · {warehouseName}", $"{row.Available}", $"Reorder at {row.Reorder}");
+                    }).ToList());
         }
         if (intent == "demand-forecast")
         {
