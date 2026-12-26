@@ -32,7 +32,7 @@ public sealed class InventoryController(IInventoryService service) : ControllerB
 
     /// <summary>Post opening, reserve or release with a unique request reference.</summary>
     [HttpPost("{actionName}")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Post(string actionName, StockWrite input) =>
         Ok(new IdentifierResponse(await service.Post(actionName, input)));

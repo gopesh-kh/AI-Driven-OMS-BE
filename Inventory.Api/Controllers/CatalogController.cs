@@ -25,21 +25,21 @@ public sealed class CatalogController(ICatalogService service) : ControllerBase
 
     /// <summary>Add a unique SKU.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(ProductInput input) =>
         StatusCode(StatusCodes.Status201Created, new IdentifierResponse(await service.Save(input, null)));
 
     /// <summary>Update pricing or classification.</summary>
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Edit(Guid id, ProductInput input) =>
         Ok(new IdentifierResponse(await service.Save(input, id)));
 
     /// <summary>Set safety, reorder and maximum stock levels.</summary>
     [HttpPut("limits")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Limits(Thresholds input)
     {

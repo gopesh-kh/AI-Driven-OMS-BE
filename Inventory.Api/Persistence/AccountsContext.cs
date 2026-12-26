@@ -6,11 +6,11 @@ namespace Inventory.Api.Persistence;
 
 internal enum AccessRole
 {
-    Administrator,
-    WarehouseManager,
-    ProcurementOfficer,
-    SalesExecutive,
-    Auditor
+    Admin,
+    WarehouseAdmin,
+    Buyer,
+    Seller,
+    User
 }
 
 internal sealed class Account : IdentityUser

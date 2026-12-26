@@ -46,7 +46,7 @@ public sealed class IdentityTests
         var login = await client.PostAsJsonAsync(root + "login", new { username, password });
         login.EnsureSuccessStatusCode();
         var session = await login.Content.ReadFromJsonAsync<SessionInfo>();
-        Assert.Equal("Auditor", session!.Role);
+        Assert.Equal("User", session!.Role);
 
         client.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
         Assert.Equal(

@@ -101,7 +101,7 @@ internal sealed class AdministrationService(
             return Result.Fail("Choose another account and a valid role.");
         }
 
-        if ((role == AccessRole.WarehouseManager) != input.WarehouseId.HasValue)
+        if ((role == AccessRole.WarehouseAdmin) != input.WarehouseId.HasValue)
         {
             return Result.Fail("Invalid warehouse assignment.");
         }

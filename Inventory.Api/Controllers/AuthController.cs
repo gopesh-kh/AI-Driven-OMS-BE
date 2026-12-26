@@ -54,7 +54,7 @@ public sealed class AuthController(IAccountService accounts) : ControllerBase
 
     /// <summary>Issue a single-use recovery token after an administrator verifies the account owner.</summary>
     [HttpPost("admin-reset")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType<ForgotPasswordResponse>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ForgotPasswordResponse>> AdminReset(
         ForgotPasswordRequest input, CancellationToken cancellationToken) =>

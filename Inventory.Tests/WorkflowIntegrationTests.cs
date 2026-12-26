@@ -37,7 +37,7 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         var username = "operator";
         await Post("auth/register", new { username, password, email = "operator@example.test" });
         var user = await accounts.Users.SingleAsync();
-        user.Access = AccessRole.Administrator;
+        user.Access = AccessRole.Admin;
         await accounts.SaveChangesAsync();
         var login = await Post("auth/login", new { username, password });
         var session = await login.Content.ReadFromJsonAsync<SessionInfo>();
@@ -239,7 +239,7 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         await Post("auth/register", new { username, password, email = "manager@example.test" });
         using var scope = factory.Services.CreateScope();
         var user = await scope.ServiceProvider.GetRequiredService<AccountsContext>().Users.SingleAsync(item => item.UserName == username);
-        var assigned = await client.PutAsJsonAsync($"administration/users/{user.Id}", new Assignment("WarehouseManager", siteId, false));
+        var assigned = await client.PutAsJsonAsync($"administration/users/{user.Id}", new Assignment("WarehouseAdmin", siteId, false));
         assigned.EnsureSuccessStatusCode();
         var login = await Post("auth/login", new { username, password });
         var session = await login.Content.ReadFromJsonAsync<SessionInfo>();
@@ -375,7 +375,7 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         member.BaseAddress = client.BaseAddress;
         foreach (var role in Enum.GetValues<AccessRole>())
         {
-            var scoped = role == AccessRole.WarehouseManager;
+            var scoped = role == AccessRole.WarehouseAdmin;
             var assignment = new Assignment(role.ToString(), scoped ? siteId : null, false);
             (await client.PutAsJsonAsync($"administration/users/{account.Id}", assignment)).EnsureSuccessStatusCode();
             Assert.Equal(HttpStatusCode.Unauthorized, (await member.GetAsync("dashboard")).StatusCode);
@@ -386,8 +386,8 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
             Assert.Equal(scoped ? 10 : 15, summary!.TotalOnHand);
             var suppliers = await member.GetStringAsync("suppliers");
             var customers = await member.GetStringAsync("customers");
-            Assert.Equal(role is AccessRole.Administrator or AccessRole.ProcurementOfficer, suppliers.Contains("supplier@example.test"));
-            Assert.Equal(role is AccessRole.Administrator or AccessRole.SalesExecutive, customers.Contains("customer@example.test"));
+            Assert.Equal(role is AccessRole.Admin or AccessRole.Buyer, suppliers.Contains("supplier@example.test"));
+            Assert.Equal(role is AccessRole.Admin or AccessRole.Seller, customers.Contains("customer@example.test"));
         }
     }
 

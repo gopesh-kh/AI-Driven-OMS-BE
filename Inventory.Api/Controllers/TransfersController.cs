@@ -27,7 +27,7 @@ public sealed class TransfersController(IOperationsService service) : Controller
 
     /// <summary>Request a transfer between two different locations.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(TransferInput input, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public sealed class TransfersController(IOperationsService service) : Controller
 
     /// <summary>Approve a requested transfer.</summary>
     [HttpPost("{id:guid}/approve")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public sealed class TransfersController(IOperationsService service) : Controller
 
     /// <summary>Cancel a pending transfer and release its stock exactly once.</summary>
     [HttpPost("{id:guid}/cancel")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
     {
@@ -59,7 +59,7 @@ public sealed class TransfersController(IOperationsService service) : Controller
 
     /// <summary>Dispatch an approved transfer into transit.</summary>
     [HttpPost("{id:guid}/dispatch")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Dispatch(Guid id, CancellationToken cancellationToken)
     {
@@ -69,7 +69,7 @@ public sealed class TransfersController(IOperationsService service) : Controller
 
     /// <summary>Receive an in-transit transfer at destination.</summary>
     [HttpPost("{id:guid}/receive")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Receive(
         Guid id,

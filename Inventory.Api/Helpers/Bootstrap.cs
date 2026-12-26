@@ -19,7 +19,7 @@ internal static class Bootstrap
         {
             UserName = "admin",
             Email = app.Configuration["Identity:BootstrapEmail"] ?? throw new InvalidOperationException("Configure Identity:BootstrapEmail."),
-            Access = AccessRole.Administrator
+            Access = AccessRole.Admin
         }, password);
         if(!result.Succeeded)
             throw new InvalidOperationException("Admin creation failed. Check password requirements.");

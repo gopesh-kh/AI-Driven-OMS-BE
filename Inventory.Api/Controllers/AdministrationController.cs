@@ -29,7 +29,7 @@ public sealed class AdministrationController(IAdministrationService service) : C
     }
 
     /// <summary>Create a warehouse, zone or location.</summary>
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [HttpPost("sites")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(SiteInput input)
@@ -41,7 +41,7 @@ public sealed class AdministrationController(IAdministrationService service) : C
     }
 
     /// <summary>Archive a leaf site without removing history.</summary>
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("sites/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Archive(Guid id)
@@ -51,13 +51,13 @@ public sealed class AdministrationController(IAdministrationService service) : C
     }
 
     /// <summary>Review account access and roles.</summary>
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [HttpGet("users")]
     [ProducesResponseType<IEnumerable<UserView>>(StatusCodes.Status200OK)]
     public Task<IEnumerable<UserView>> Users() => service.Users();
 
     /// <summary>Change user role, warehouse assignment or status and invalidate existing sessions.</summary>
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [HttpPut("users/{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Assign(string id, Assignment input)

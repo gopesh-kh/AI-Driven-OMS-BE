@@ -14,7 +14,7 @@ public interface IPurchaseOrderService
     /// <summary>Submit a draft purchase order for approval.</summary>
     Task Submit(Guid id, CancellationToken cancellationToken = default);
 
-    /// <summary>Approve a submitted purchase order. Administrator access required.</summary>
+    /// <summary>Approve a submitted purchase order. Admin access required.</summary>
     Task Approve(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Mark an approved purchase order as sent to the supplier.</summary>

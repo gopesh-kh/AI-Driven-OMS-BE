@@ -27,7 +27,7 @@ public sealed class CustomersController(IOperationsService service) : Controller
 
     /// <summary>Replace customer contact and credit details.</summary>
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Administrator,SalesExecutive")]
+    [Authorize(Roles = "Admin,Seller")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Edit(Guid id, CustomerInput input, CancellationToken cancellationToken)
     {
@@ -37,7 +37,7 @@ public sealed class CustomersController(IOperationsService service) : Controller
 
     /// <summary>Create a customer.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,SalesExecutive")]
+    [Authorize(Roles = "Admin,Seller")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(CustomerInput input, CancellationToken cancellationToken)
     {

@@ -26,7 +26,7 @@ public sealed class PurchaseOrdersController(IPurchaseOrderService service) : Co
 
     /// <summary>Create a draft purchase order.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,Buyer")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(
         PurchaseOrderInput input,
@@ -37,7 +37,7 @@ public sealed class PurchaseOrdersController(IPurchaseOrderService service) : Co
 
     /// <summary>Submit a draft purchase order for approval.</summary>
     [HttpPost("{id:guid}/submit")]
-    [Authorize(Roles = "Administrator,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,Buyer")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Submit(Guid id, CancellationToken cancellationToken)
     {
@@ -45,9 +45,9 @@ public sealed class PurchaseOrdersController(IPurchaseOrderService service) : Co
         return NoContent();
     }
 
-    /// <summary>Approve a submitted purchase order. Administrator access required.</summary>
+    /// <summary>Approve a submitted purchase order. Admin access required.</summary>
     [HttpPost("{id:guid}/approve")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
     {
@@ -57,7 +57,7 @@ public sealed class PurchaseOrdersController(IPurchaseOrderService service) : Co
 
     /// <summary>Mark an approved purchase order as sent to the supplier.</summary>
     [HttpPost("{id:guid}/send")]
-    [Authorize(Roles = "Administrator,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,Buyer")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> MarkSent(Guid id, CancellationToken cancellationToken)
     {
@@ -67,7 +67,7 @@ public sealed class PurchaseOrdersController(IPurchaseOrderService service) : Co
 
     /// <summary>Post a partial or full receipt against a sent purchase order.</summary>
     [HttpPost("{id:guid}/receive")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Receive(
         Guid id,
@@ -77,7 +77,7 @@ public sealed class PurchaseOrdersController(IPurchaseOrderService service) : Co
 
     /// <summary>Post a supplier return against received units.</summary>
     [HttpPost("{id:guid}/return")]
-    [Authorize(Roles = "Administrator,WarehouseManager,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,WarehouseAdmin,Buyer")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Return(
         Guid id,

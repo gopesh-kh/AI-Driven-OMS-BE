@@ -76,6 +76,12 @@ namespace Inventory.Api.Migrations.Accounts
                     b.Property<DateTimeOffset>("RefreshExpiry")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("ResetOtpExpiry")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ResetOtpHash")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 

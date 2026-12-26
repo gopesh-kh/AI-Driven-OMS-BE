@@ -70,7 +70,7 @@ internal sealed class AccountService(
         {
             UserName = username,
             Email = email,
-            Access = AccessRole.Auditor,
+            Access = AccessRole.User,
             WarehouseId = null,
             Disabled = false
         };
@@ -91,8 +91,8 @@ internal sealed class AccountService(
         ForgotPasswordRequest input, CancellationToken cancellationToken = default)
     {
         var user = accessor.HttpContext?.User;
-        if (user?.IsInRole(nameof(AccessRole.Administrator)) != true || user.FindFirst("sub")?.Value is not { } actor)
-            throw new WorkflowError("Administrator access required.", StatusCodes.Status403Forbidden);
+        if (user?.IsInRole(nameof(AccessRole.Admin)) != true || user.FindFirst("sub")?.Value is not { } actor)
+            throw new WorkflowError("Admin access required.", StatusCodes.Status403Forbidden);
         return IssueRecovery(input, actor, cancellationToken);
     }
 

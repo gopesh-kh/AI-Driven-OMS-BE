@@ -28,7 +28,7 @@ public sealed class CountsController(IOperationsService service) : ControllerBas
     /// <summary>Record a physical count and compute variance.</summary>
     [HttpPost("~/" + ApiConstants.RoutePrefix + "/adjustments")]
     [HttpPost]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(CycleCountInput input, CancellationToken cancellationToken)
     {
@@ -40,7 +40,7 @@ public sealed class CountsController(IOperationsService service) : ControllerBas
 
     /// <summary>Approve a pending cycle count variance.</summary>
     [HttpPost("{id:guid}/approve")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
     {

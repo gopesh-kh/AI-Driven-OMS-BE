@@ -26,7 +26,7 @@ public sealed class SuppliersController(ISupplierService service) : ControllerBa
 
     /// <summary>Create a supplier record.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,Buyer")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(
         SupplierInput input,
@@ -37,7 +37,7 @@ public sealed class SuppliersController(ISupplierService service) : ControllerBa
 
     /// <summary>Update supplier details and lead time.</summary>
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Administrator,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,Buyer")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update(
         Guid id,
@@ -47,7 +47,7 @@ public sealed class SuppliersController(ISupplierService service) : ControllerBa
 
     /// <summary>Add an effective-dated price entry for a supplier product.</summary>
     [HttpPost("{id:guid}/prices")]
-    [Authorize(Roles = "Administrator,ProcurementOfficer")]
+    [Authorize(Roles = "Admin,Buyer")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> AddPrice(
         Guid id,

@@ -26,7 +26,7 @@ public sealed record RuleEvaluationResult(
     string Reason,
     Guid? ApprovalRequestId);
 
-/// <summary>Administrator decision on a pending approval request.</summary>
+/// <summary>Admin decision on a pending approval request.</summary>
 public sealed record ApprovalDecisionInput(
     bool Approve,
     [Required, MinLength(1), MaxLength(200)] string Reason,

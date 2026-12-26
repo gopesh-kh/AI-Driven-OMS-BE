@@ -27,7 +27,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Create a sales order.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator,SalesExecutive")]
+    [Authorize(Roles = "Admin,Seller")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(SalesOrderInput input, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Reserve a replenished backorder.</summary>
     [HttpPost("{id:guid}/allocate")]
-    [Authorize(Roles = "Administrator,WarehouseManager,SalesExecutive")]
+    [Authorize(Roles = "Admin,WarehouseAdmin,Seller")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Allocate(Guid id, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Cancel unshipped quantities.</summary>
     [HttpPost("{id:guid}/cancel")]
-    [Authorize(Roles = "Administrator,SalesExecutive")]
+    [Authorize(Roles = "Admin,Seller")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
     {
@@ -59,7 +59,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Ship part of a reservation.</summary>
     [HttpPost("{id:guid}/dispatch")]
-    [Authorize(Roles = "Administrator,WarehouseManager,SalesExecutive")]
+    [Authorize(Roles = "Admin,WarehouseAdmin,Seller")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Dispatch(Guid id, OrderMovement input, CancellationToken cancellationToken)
     {
@@ -69,7 +69,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Return previously shipped items.</summary>
     [HttpPost("{id:guid}/return")]
-    [Authorize(Roles = "Administrator,WarehouseManager,SalesExecutive")]
+    [Authorize(Roles = "Admin,WarehouseAdmin,Seller")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Return(Guid id, OrderMovement input, CancellationToken cancellationToken)
     {
@@ -79,7 +79,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Pick reserved order units.</summary>
     [HttpPost("{id:guid}/pick")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Pick(Guid id, CancellationToken cancellationToken)
     {
@@ -89,7 +89,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Pack reserved order units.</summary>
     [HttpPost("{id:guid}/pack")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Pack(Guid id, CancellationToken cancellationToken)
     {
@@ -99,7 +99,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Record returned units unsuitable for restocking.</summary>
     [HttpPost("{id:guid}/writeoff")]
-    [Authorize(Roles = "Administrator,WarehouseManager")]
+    [Authorize(Roles = "Admin,WarehouseAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> WriteOff(Guid id, OrderMovement input, CancellationToken cancellationToken)
     {
@@ -109,7 +109,7 @@ public sealed class OrdersController(IOperationsService service) : ControllerBas
 
     /// <summary>Ship a reserved sales order.</summary>
     [HttpPost("{id:guid}/ship")]
-    [Authorize(Roles = "Administrator,WarehouseManager,SalesExecutive")]
+    [Authorize(Roles = "Admin,WarehouseAdmin,Seller")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Ship(Guid id, CancellationToken cancellationToken)
     {

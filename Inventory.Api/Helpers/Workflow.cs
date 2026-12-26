@@ -40,7 +40,7 @@ internal sealed class Scope(IHttpContextAccessor accessor)
 
     internal string Actor => User.FindFirst("sub")!.Value;
 
-    internal Guid? Warehouse => User.IsInRole(nameof(AccessRole.WarehouseManager))
+    internal Guid? Warehouse => User.IsInRole(nameof(AccessRole.WarehouseAdmin))
         ? RequireWarehouse(User.FindFirst("warehouse")?.Value)
         : null;
 

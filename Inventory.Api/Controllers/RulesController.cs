@@ -24,9 +24,9 @@ public sealed class RulesController(IRuleService service) : ControllerBase
     public Task<IEnumerable<RuleView>> ListRules(CancellationToken cancellationToken) =>
         service.ListRules(cancellationToken);
 
-    /// <summary>Publish a new version of a rule. Administrator access required.</summary>
+    /// <summary>Publish a new version of a rule. Admin access required.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType<IdentifierResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> PublishRule(
         RuleInput input,
@@ -51,9 +51,9 @@ public sealed class RulesController(IRuleService service) : ControllerBase
         CancellationToken cancellationToken) =>
         service.ListApprovals(status, cancellationToken);
 
-    /// <summary>Approve or reject a pending approval request. Administrator access required.</summary>
+    /// <summary>Approve or reject a pending approval request. Admin access required.</summary>
     [HttpPost("approvals/{id:guid}/decide")]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Decide(
         Guid id,

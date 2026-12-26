@@ -12,7 +12,7 @@ namespace Inventory.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-[Authorize(Roles = "Administrator,Auditor")]
+[Authorize(Roles = "Admin,User")]
 [Route(ApiConstants.AuditRoute)]
 public sealed class AuditController(IInsightsService service) : ControllerBase
 {
