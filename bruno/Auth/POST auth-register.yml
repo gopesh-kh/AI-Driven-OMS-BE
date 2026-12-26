@@ -16,6 +16,13 @@ http:
       }
 
 runtime:
+  variables:
+    - name: username
+      value: gopesh.k
+    - name: userEmail
+      value: gopesh.k@yopmail.com
+    - name: newPassword
+      value: Gopesh@12345
   scripts:
     - type: tests
       code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(204));

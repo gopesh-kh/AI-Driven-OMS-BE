@@ -15,6 +15,11 @@ http:
       }
 
 runtime:
+  variables:
+    - name: username
+      value: gopesh.k
+    - name: password
+      value: Gopesh@12345
   scripts:
     - type: after-response
       code: if(res.getStatus()===200) bru.setVar("accessToken",res.getBody().accessToken);

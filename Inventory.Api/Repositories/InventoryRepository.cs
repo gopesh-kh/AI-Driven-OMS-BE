@@ -26,9 +26,11 @@ internal sealed class InventoryRepository(
         Guid? warehouseFilter,
         Guid? productId,
         DateTimeOffset? asOf,
+        Guid? siteId,
         CancellationToken cancellationToken = default)
     {
         return await ScopedMovements(warehouseFilter, productId, asOf)
+            .Where(row => siteId == null || row.SiteId == siteId)
             .GroupBy(row => new { row.WarehouseId, row.SiteId, row.ProductId })
             .OrderBy(group => group.Key.SiteId)
             .ThenBy(group => group.Key.ProductId)

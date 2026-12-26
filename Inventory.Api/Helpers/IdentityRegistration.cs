@@ -7,7 +7,6 @@ using Inventory.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Inventory.Api.Helpers;
@@ -20,14 +19,12 @@ internal static class IdentityRegistration
     internal static void AddAccounts(this WebApplicationBuilder builder)
     {
         var services = builder.Services;
-        services.AddDbContext<AccountsContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("Accounts")));
         services.AddIdentityCore<Account>(options =>
             {
                 options.Password.RequiredLength = AuthConstants.MinimumPasswordLength;
                 options.User.RequireUniqueEmail = true;
             })
-            .AddEntityFrameworkStores<AccountsContext>()
+            .AddEntityFrameworkStores<InventoryContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
 

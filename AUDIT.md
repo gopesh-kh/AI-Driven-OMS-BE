@@ -1,5 +1,30 @@
 # Audit remediation · 24 December 2026
 
+## Hindi, server paging and engineering review
+
+Hindi UI copy now covers workspace actions, statuses, paging, form help, notices, and known validation or API errors through i18next. Stock balances, movement history, and audit history now use SQL-backed pages and response metadata. Stock preview queries the selected location and product. See CORE-INVENTORY.md and inventory-guide/06-engineering-review.md for the review and boundaries. Build and type checks only. No test suites, browser checks or pushes this increment.
+
+## Core inventory scope
+
+Current scope: prioritize standard stock, availability, purchasing, history and reports. See the workspace CORE-INVENTORY.md for the keep/defer decision, module walkthroughs and checks. Advanced options are outside the everyday menu. English and Hindi are available in the UI.
+
+## Current database setup
+
+Unified inventory and Identity under InventoryContext in AiDrivenOmsDemoLocal. The EF-generated MoveIdentityToDbo migration moves the existing account tables and renames account audit history to dbo.IdentityHistory. Inventory audit history remains dbo.History. All application tables and the single migration history use dbo. Seeded rows were preserved. No push.
+
+## Historical Local demo database
+
+Fresh local demo now runs on AiDrivenOmsDemoLocal. Both EF contexts use dbo.__EFMigrationsHistory and accounts use auth. Applied and verified 13 migrations in one history table. Seeded five role accounts, two warehouse hierarchies, three SKUs with opening balances and reorder targets, supplier prices and a customer order. Local setting switched after verification. Removed the former local inventory and identity catalogs after verifying the demo database. SQL Server confirmed AiDrivenOmsDemoLocal is the only AiDrivenOms catalog and contains five demo accounts. No push. See backend README for Local demo seed command. SQL verification passed. No test suite run and no push.
+
+## Historical Current database setup · 26 December 2026
+
+For local development, use only AiDrivenOmsDemoLocal via ConnectionStrings:Inventory. Both EF Core contexts share dbo.__EFMigrationsHistory. Account tables are in the auth schema. Apply both migration sets to that database. Keep disposable test databases isolated from application data.
+
+Local dev only. EF Release build succeeded. Initial History table conflict resolved with EF-generated SharedDatabaseAccounts in auth. Both migration sets applied. Existing standalone accounts were not imported. Old migration files backed up outside the repositories. Tests skipped by request. No commit or push. Next step is to bootstrap a new administrator using the backend README.
+
+## Previous checkpoints
+
+
 ## Day 2 release · 25 December 2026
 
 Work targets dev. Modules 9–14 have matching local and GitHub commits in both projects. Module 15 adds a seasonal holdout comparison and shows absolute error in units. See the module checkpoints below for publication history. Older local-only notes refer to the earlier audit.

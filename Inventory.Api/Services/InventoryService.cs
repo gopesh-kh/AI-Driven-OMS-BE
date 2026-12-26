@@ -12,16 +12,16 @@ internal sealed class InventoryService(
 {
     internal static void Validate(int onHand, int reserved, int delta, int held)
     {
-        if ((long)onHand + delta > int.MaxValue
-            || (long)reserved + held < 0
-            || (long)onHand + delta < (long)reserved + held)
+        var nextOnHand = (long)onHand + delta;
+        var nextReserved = (long)reserved + held;
+        if (nextOnHand > int.MaxValue || nextReserved < 0 || nextOnHand < nextReserved)
         {
             throw new WorkflowError("Insufficient available or reserved stock.", 409);
         }
     }
 
-    public Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf) =>
-        repository.ListBalances(scope.Warehouse, productId, asOf);
+    public Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf, Guid? siteId) =>
+        repository.ListBalances(scope.Warehouse, productId, asOf, siteId);
 
     public Task<IEnumerable<LedgerView>> Ledger(Guid? productId) =>
         repository.ListLedger(scope.Warehouse, productId);

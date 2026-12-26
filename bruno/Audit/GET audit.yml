@@ -19,6 +19,12 @@ http:
       value: "{{auditRecordId}}"
       type: query
       disabled: true
+    - name: page
+      value: "1"
+      type: query
+    - name: pageSize
+      value: "10"
+      type: query
   auth:
     type: bearer
     token: "{{accessToken}}"

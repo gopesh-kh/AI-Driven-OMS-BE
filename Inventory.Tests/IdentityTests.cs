@@ -17,11 +17,11 @@ public sealed class IdentityTests
     {
         await using var store = new TestDatabase("OmsTest");
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseEnvironment("Local").UseSetting("ConnectionStrings:Accounts", store.Connection));
+            builder.UseEnvironment("Local").UseSetting("ConnectionStrings:Inventory", store.Connection));
         using var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var scope = factory.Services.CreateScope();
-        var database = scope.ServiceProvider.GetRequiredService<AccountsContext>();
+        var database = scope.ServiceProvider.GetRequiredService<InventoryContext>();
         await store.InitializeAsync(database);
 
         var root = "/api/v1/auth/";

@@ -37,7 +37,7 @@ public readonly record struct PageQuery
         var query = accessor.HttpContext?.Request.Query;
         if (query is null)
         {
-            return new PageQuery();
+            return new PageQuery(DefaultPage, DefaultPageSize);
         }
 
         var page = int.TryParse(query["page"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedPage)

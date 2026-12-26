@@ -26,7 +26,13 @@ internal abstract class NarrativeProvider(IHttpClientFactory clients, IConfigura
             return null;
         }
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
-        return Read(payload) is { Length: > 0 and <= 400 } text ? text : null;
+        var text = Read(payload);
+        if (text is { Length: > 0 and <= 400 })
+        {
+            return text.Trim();
+        }
+        Console.WriteLine($"WARN: NarrativeProvider {Name} returned empty or oversized text (length={text?.Length ?? 0})");
+        return null;
     }
 }
 
@@ -43,13 +49,29 @@ internal sealed class GeminiProvider(IHttpClientFactory clients, IConfiguration 
         request.Content = JsonContent.Create(new
         {
             contents = new[] { new { parts = new[] { new { text = instruction } } } },
-            generationConfig = new { maxOutputTokens = 100 }
+            generationConfig = new { maxOutputTokens = 1024 }
         });
         return request;
     }
 
-    protected override string? Read(JsonElement response) =>
-        response.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
+    protected override string? Read(JsonElement response)
+    {
+        if (!response.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+            return null;
+        var candidate = candidates[0];
+        if (!candidate.TryGetProperty("content", out var content) ||
+            !content.TryGetProperty("parts", out var parts))
+            return null;
+
+        foreach (var part in parts.EnumerateArray())
+        {
+            if (part.TryGetProperty("thought", out var isThought) && isThought.ValueKind == JsonValueKind.True)
+                continue;
+            if (part.TryGetProperty("text", out var text) && text.GetString() is { Length: > 0 } value)
+                return value;
+        }
+        return null;
+    }
 }
 
 internal sealed class OpenAiProvider(IHttpClientFactory clients, IConfiguration configuration)

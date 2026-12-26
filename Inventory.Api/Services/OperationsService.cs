@@ -178,7 +178,7 @@ internal sealed class OperationsService(
     }
 
     public Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default) =>
-        repository.ListCustomers(cancellationToken);
+        repository.ListCustomers(scope.CanViewCustomerContacts, cancellationToken);
 
     public async Task<Result> EditCustomer(Guid id, CustomerInput input, CancellationToken cancellationToken)
     {
@@ -256,11 +256,11 @@ internal sealed class OperationsService(
         }
 
         var balance = await repository.FindBalance(site.Id, product.Id, cancellationToken);
-        var available = balance is null ? 0 : balance.OnHand - balance.Reserved;
+        var available = balance?.Available ?? 0;
         var hasStock = available >= input.Quantity;
 
         if (!hasStock && !input.AllowBackorder)
-            return Result.Fail<Guid>("Insufficient stock. Backorders disabled.", StatusCodes.Status409Conflict);
+            return Result.Fail<Guid>("Not enough stock at this location.", StatusCodes.Status409Conflict);
 
         var order = new SalesOrder
         {

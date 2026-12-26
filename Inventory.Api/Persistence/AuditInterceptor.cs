@@ -30,7 +30,11 @@ internal sealed class AuditInterceptor(IHttpContextAccessor accessor, TimeProvid
         var timestamp = clock.GetUtcNow();
         var identity = accessor.HttpContext?.User.Identities.FirstOrDefault(identity => identity.IsAuthenticated);
         var actor = identity?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? identity?.FindFirst("sub")?.Value;
-        if (context.ChangeTracker.Entries().Any(entry => entry.State == EntityState.Deleted || ((entry.Entity is AuditHistory or Movement) && entry.State == EntityState.Modified))) throw new InvalidOperationException("Archive business records instead.");
+        var invalidBusinessWrite = context.ChangeTracker.Entries().Any(entry =>
+            (entry.Entity is AuditableEntity or AuditHistory or Movement) && entry.State == EntityState.Deleted
+            || (entry.Entity is AuditHistory or Movement) && entry.State == EntityState.Modified);
+        if (invalidBusinessWrite)
+            throw new InvalidOperationException("Archive business records instead.");
         var writes = context.ChangeTracker.Entries<AuditableEntity>()
             .Where(entry => entry.State is EntityState.Added or EntityState.Modified).ToList();
 

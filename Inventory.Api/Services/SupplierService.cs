@@ -6,7 +6,7 @@ using Inventory.Api.Services.Interfaces;
 
 namespace Inventory.Api.Services;
 
-internal sealed class SupplierService(ISupplierRepository repository) : ISupplierService
+internal sealed class SupplierService(ISupplierRepository repository, Scope scope) : ISupplierService
 {
     internal static SupplierScorecard ComputeScorecard(
         Guid supplierId,
@@ -26,7 +26,7 @@ internal sealed class SupplierService(ISupplierRepository repository) : ISupplie
     }
 
     public Task<IEnumerable<SupplierView>> List(string? search, CancellationToken cancellationToken = default) =>
-        repository.ListSuppliers(search, cancellationToken);
+        repository.ListSuppliers(search, scope.CanViewSupplierContacts, cancellationToken);
 
     public async Task<Guid> Save(
         SupplierInput input,

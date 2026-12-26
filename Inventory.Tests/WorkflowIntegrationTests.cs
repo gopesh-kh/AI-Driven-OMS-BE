@@ -13,8 +13,7 @@ namespace Inventory.Tests;
 
 public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
 {
-    private readonly TestDatabase stockStore = new("OmsTestStock");
-    private readonly TestDatabase identityStore = new("OmsTestIdentity");
+    private readonly TestDatabase store = new("OmsTestStock");
     private WebApplicationFactory<Program> factory = null!;
     private HttpClient client = null!;
     private Guid siteId;
@@ -24,21 +23,18 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
     {
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.UseEnvironment("Local")
-                .UseSetting("ConnectionStrings:Inventory", stockStore.Connection)
-                .UseSetting("ConnectionStrings:Accounts", identityStore.Connection));
+                .UseSetting("ConnectionStrings:Inventory", store.Connection));
         client = factory.CreateClient();
         client.BaseAddress = new Uri("http://localhost/api/v1/");
         using var scope = factory.Services.CreateScope();
         var inventory = scope.ServiceProvider.GetRequiredService<InventoryContext>();
-        var accounts = scope.ServiceProvider.GetRequiredService<AccountsContext>();
-        await stockStore.InitializeAsync(inventory);
-        await identityStore.InitializeAsync(accounts);
+        await store.InitializeAsync(inventory);
         var password = Guid.NewGuid().ToString("N") + "!Aa1";
         var username = "operator";
         await Post("auth/register", new { username, password, email = "operator@example.test" });
-        var user = await accounts.Users.SingleAsync();
+        var user = await inventory.Users.SingleAsync();
         user.Access = AccessRole.Admin;
-        await accounts.SaveChangesAsync();
+        await inventory.SaveChangesAsync();
         var login = await Post("auth/login", new { username, password });
         var session = await login.Content.ReadFromJsonAsync<SessionInfo>();
         client.DefaultRequestHeaders.Authorization = new("Bearer", session!.AccessToken);
@@ -203,6 +199,44 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
     }
 
     [Fact]
+    public async Task StockAndHistoryPageAfterApplyingFilters()
+    {
+        var secondSite = await Create("administration/sites", new SiteInput("West", null));
+        await Create("inventory/opening", new StockWrite(productId, secondSite, 4, Guid.NewGuid()));
+        await Post("inventory/reserve", new StockWrite(productId, siteId, 1, Guid.NewGuid()));
+
+        var first = await client.GetAsync("inventory?page=1&pageSize=1");
+        var second = await client.GetAsync("inventory?page=2&pageSize=1");
+        Assert.Equal("2", Assert.Single(first.Headers.GetValues("X-Total-Pages")));
+        var firstRow = Assert.Single((await first.Content.ReadFromJsonAsync<BalanceView[]>())!);
+        var secondRow = Assert.Single((await second.Content.ReadFromJsonAsync<BalanceView[]>())!);
+        Assert.NotEqual(firstRow.SiteId, secondRow.SiteId);
+
+        var selected = await client.GetFromJsonAsync<BalanceView[]>($"inventory?productId={productId}&siteId={secondSite}&pageSize=1");
+        Assert.Equal(4, Assert.Single(selected!).Available);
+
+        var ledger = await client.GetAsync($"inventory/ledger?productId={productId}&page=2&pageSize=1");
+        Assert.Equal("3", Assert.Single(ledger.Headers.GetValues("X-Total-Count")));
+        Assert.Single((await ledger.Content.ReadFromJsonAsync<LedgerView[]>())!);
+
+        var audit = await client.GetAsync("audit?action=Create&page=2&pageSize=1");
+        Assert.Equal("2", Assert.Single(audit.Headers.GetValues("X-Page")));
+        Assert.Equal("Create", Assert.Single((await audit.Content.ReadFromJsonAsync<AuditView[]>())!).Action);
+    }
+
+    [Fact]
+    public async Task RejectsSalesOrderWithoutEnoughStockAndPreservesAvailability()
+    {
+        var customer = await Create("customers", new CustomerInput("North Retail", "north@example.test", 1000));
+        var request = new SalesOrderInput(customer, siteId, productId, 11, 5, Guid.NewGuid(), AllowBackorder: false);
+        var rejected = await client.PostAsJsonAsync("orders", request);
+
+        Assert.Equal(HttpStatusCode.Conflict, rejected.StatusCode);
+        await AssertStock(siteId, 10, 0);
+        Assert.Empty((await client.GetFromJsonAsync<SalesOrderView[]>("orders"))!);
+    }
+
+    [Fact]
     public async Task RulesReportsDashboardAndAssistantUseSavedData()
     {
         await Post("rules", new RuleInput("PoApprovalAmount", 10, "USD", "Supervisor approval"));
@@ -238,7 +272,7 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         Assert.NotNull((await reset.Content.ReadFromJsonAsync<ForgotPasswordResponse>())!.ResetToken);
         await Post("auth/register", new { username, password, email = "manager@example.test" });
         using var scope = factory.Services.CreateScope();
-        var user = await scope.ServiceProvider.GetRequiredService<AccountsContext>().Users.SingleAsync(item => item.UserName == username);
+        var user = await scope.ServiceProvider.GetRequiredService<InventoryContext>().Users.SingleAsync(item => item.UserName == username);
         var assigned = await client.PutAsJsonAsync($"administration/users/{user.Id}", new Assignment("WarehouseAdmin", siteId, false));
         assigned.EnsureSuccessStatusCode();
         var login = await Post("auth/login", new { username, password });
@@ -370,7 +404,7 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
         var username = "rolecheck";
         await Post("auth/register", new { username, password, email = "rolecheck@example.test" });
         using var scope = factory.Services.CreateScope();
-        var account = await scope.ServiceProvider.GetRequiredService<AccountsContext>().Users.SingleAsync(row => row.UserName == username);
+        var account = await scope.ServiceProvider.GetRequiredService<InventoryContext>().Users.SingleAsync(row => row.UserName == username);
         using var member = factory.CreateClient();
         member.BaseAddress = client.BaseAddress;
         foreach (var role in Enum.GetValues<AccessRole>())
@@ -423,7 +457,6 @@ public sealed class WorkflowIntegrationTests : IAsyncLifetime, IAsyncDisposable
     {
         client?.Dispose();
         await factory.DisposeAsync();
-        await stockStore.DisposeAsync();
-        await identityStore.DisposeAsync();
+        await store.DisposeAsync();
     }
 }

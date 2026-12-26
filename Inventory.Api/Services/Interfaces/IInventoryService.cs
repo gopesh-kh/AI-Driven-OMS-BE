@@ -6,7 +6,7 @@ namespace Inventory.Api.Services.Interfaces;
 public interface IInventoryService
 {
     /// <summary>List stock balances grouped by site and product.</summary>
-    Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf);
+    Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf, Guid? siteId = null);
 
     /// <summary>List latest ledger movements.</summary>
     Task<IEnumerable<LedgerView>> Ledger(Guid? productId);

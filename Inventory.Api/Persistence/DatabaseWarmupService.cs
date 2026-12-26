@@ -17,15 +17,8 @@ internal sealed partial class DatabaseWarmupService(
         try
         {
             await using var scope = scopeFactory.CreateAsyncScope();
-            var accounts = scope.ServiceProvider.GetService<AccountsContext>();
-            if(accounts is not null)
-            {
-                _ = accounts.Model;
-                await accounts.Database.CanConnectAsync(stoppingToken);
-            }
-
             var inventory = scope.ServiceProvider.GetService<InventoryContext>();
-            if(inventory is not null)
+            if (inventory is not null)
             {
                 _ = inventory.Model;
                 _ = await inventory.Sites.AsNoTracking().Select(site => site.Id).Take(1).ToListAsync(stoppingToken);

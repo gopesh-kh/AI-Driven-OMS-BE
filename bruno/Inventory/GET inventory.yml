@@ -6,6 +6,25 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/api/{{apiVersion}}/inventory"
+  params:
+    - name: productId
+      value: "{{productId}}"
+      type: query
+      disabled: true
+    - name: siteId
+      value: "{{siteId}}"
+      type: query
+      disabled: true
+    - name: asOf
+      value: "{{asOf}}"
+      type: query
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+    - name: pageSize
+      value: "10"
+      type: query
   auth:
     type: bearer
     token: "{{accessToken}}"

@@ -1,12 +1,14 @@
 using System.Linq.Expressions;
 using Inventory.Api.Persistence;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Api;
 
 /// <summary>Transactional inventory store with filtered business records.</summary>
-public sealed class InventoryContext(DbContextOptions<InventoryContext> options) : DbContext(options)
+public sealed class InventoryContext(DbContextOptions<InventoryContext> options) : IdentityDbContext<Account>(options)
 {
+    internal DbSet<IdentityEvent> IdentityHistory => Set<IdentityEvent>();
     internal DbSet<Site> Sites => Set<Site>();
     internal DbSet<AuditHistory> History => Set<AuditHistory>();
     internal DbSet<Product> Products => Set<Product>();
@@ -25,10 +27,14 @@ public sealed class InventoryContext(DbContextOptions<InventoryContext> options)
     internal DbSet<CycleCount> CycleCounts => Set<CycleCount>();
 
     /// <inheritdoc />
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(InventoryContext).Assembly);
-        ApplySoftDeleteFilters(modelBuilder);
+        base.OnModelCreating(builder);
+        builder.Entity<Account>().HasIndex(account => account.RefreshDigest).IsUnique();
+        builder.Entity<IdentityEvent>().ToTable("IdentityHistory");
+
+        builder.ApplyConfigurationsFromAssembly(typeof(InventoryContext).Assembly);
+        ApplySoftDeleteFilters(builder);
     }
 
     private static void ApplySoftDeleteFilters(ModelBuilder modelBuilder)

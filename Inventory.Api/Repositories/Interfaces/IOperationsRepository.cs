@@ -10,7 +10,7 @@ internal interface IOperationsRepository
     Task<bool> TransferReferenceExists(Guid reference, CancellationToken cancellationToken = default);
     void AddTransfer(TransferOrder transfer);
 
-    Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default);
+    Task<IEnumerable<CustomerView>> ListCustomers(bool includeContacts, CancellationToken cancellationToken = default);
     Task<Customer?> FindCustomer(Guid id, CancellationToken cancellationToken = default);
     void AddCustomer(Customer customer);
 

@@ -47,14 +47,14 @@ internal sealed class OperationsRepository(
 
     public void AddTransfer(TransferOrder transfer) => context.Add(transfer);
 
-    public async Task<IEnumerable<CustomerView>> ListCustomers(CancellationToken cancellationToken = default) =>
+    public async Task<IEnumerable<CustomerView>> ListCustomers(bool includeContacts, CancellationToken cancellationToken = default) =>
         await context.Customers
             .AsNoTracking()
             .OrderBy(row => row.Name)
             .Select(row => new CustomerView(
                 row.Id,
                 row.Name,
-                row.Email,
+                includeContacts ? row.Email : null,
                 row.CreditLimit,
                 row.Active))
             .ToPagedListAsync(accessor, cancellationToken);

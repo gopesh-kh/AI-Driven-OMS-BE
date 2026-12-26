@@ -11,6 +11,12 @@ public partial class Program
         await using var app = builder.Build();
         if(args.Contains("--init-admin"))
         { await Helpers.Bootstrap.InitializeAsync(app); return; }
+        if (args.Contains(Helpers.LocalDemoSeed.Command))
+        {
+            await Helpers.LocalDemoSeed.RunAsync(app);
+            return;
+        }
+
         Startup.Configure(app);
         await app.RunAsync();
     }

@@ -8,6 +8,7 @@ internal sealed class Balance : Record
     public Guid WarehouseId { get; set; }
     public int OnHand { get; set; }
     public int Reserved { get; set; }
+    public int Available => OnHand - Reserved;
 }
 internal sealed class Movement : Record
 {

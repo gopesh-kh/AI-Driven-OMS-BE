@@ -9,7 +9,7 @@ internal sealed class TestDatabase : IAsyncDisposable
 
     internal TestDatabase(string prefix)
     {
-        if (prefix is not ("OmsTest" or "OmsTestStock" or "OmsTestIdentity"))
+        if (prefix is not ("OmsTest" or "OmsTestStock"))
             throw new ArgumentOutOfRangeException(nameof(prefix));
         catalog = $"{prefix}{Guid.NewGuid():N}";
     }

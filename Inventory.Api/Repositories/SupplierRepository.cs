@@ -12,6 +12,7 @@ internal sealed class SupplierRepository(
 {
     public async Task<IEnumerable<SupplierView>> ListSuppliers(
         string? search,
+        bool includeContacts,
         CancellationToken cancellationToken = default)
     {
         return await context.Suppliers
@@ -19,14 +20,14 @@ internal sealed class SupplierRepository(
             .Where(supplier =>
                 search == null ||
                 supplier.Name.Contains(search) ||
-                supplier.ContactName.Contains(search))
+                (includeContacts && supplier.ContactName.Contains(search)))
             .OrderBy(supplier => supplier.Name)
             .ThenBy(supplier => supplier.Id)
             .Select(supplier => new SupplierView(
                 supplier.Id,
                 supplier.Name,
-                supplier.ContactName,
-                supplier.ContactEmail,
+                includeContacts ? supplier.ContactName : null,
+                includeContacts ? supplier.ContactEmail : null,
                 supplier.LeadTimeDays,
                 supplier.Active))
             .ToPagedListAsync(accessor, cancellationToken);

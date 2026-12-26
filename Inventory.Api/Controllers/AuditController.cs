@@ -17,6 +17,7 @@ namespace Inventory.Api.Controllers;
 public sealed class AuditController(IInsightsService service) : ControllerBase
 {
     /// <summary>List latest audit history entries, optionally filtered by entity type.</summary>
+    /// <remarks>Use page and pageSize with the same filters on each request. The response includes X-Page, X-Page-Size, X-Total-Count and X-Total-Pages.</remarks>
     [HttpGet]
     [ProducesResponseType<IEnumerable<AuditView>>(StatusCodes.Status200OK)]
     public Task<IEnumerable<AuditView>> List(string? entity, Guid? recordId, string? action, CancellationToken cancellationToken) =>

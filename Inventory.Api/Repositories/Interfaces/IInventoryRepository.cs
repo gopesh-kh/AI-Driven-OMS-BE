@@ -9,6 +9,7 @@ internal interface IInventoryRepository
         Guid? warehouseFilter,
         Guid? productId,
         DateTimeOffset? asOf,
+        Guid? siteId,
         CancellationToken cancellationToken = default);
     Task<IEnumerable<LedgerView>> ListLedger(
         Guid? warehouseFilter,

@@ -4,6 +4,16 @@ Backend API for AI-driven multi-warehouse inventory management, built with **.NE
 
 ---
 
+## Local demo data
+
+Apply the InventoryContext migrations, then run the demo seeder once on a fresh Local database. Set `Identity__BootstrapEmail` to your administrator email and supply the shared demo password through standard input.
+
+```powershell
+Read-Host -MaskInput 'Demo password' | dotnet run --project Inventory.Api --launch-profile Local -- --seed-local-demo
+```
+
+The seeder creates `gopesh.admin`, `gopesh.warehouse`, `gopesh.buyer`, `gopesh.seller` and `gopesh.user`. The warehouse account is scoped to North Distribution Center. South Fulfillment Center starts below reorder thresholds. Both warehouses have stock and the catalog includes supplier prices and a sample customer order.
+
 ## 1. Prerequisites
 
 - Windows with **.NET 10 SDK** (`10.0.405` or compatible)
@@ -31,19 +41,20 @@ dotnet restore --locked-mode
 # 2. Set the Local environment (uses Windows Auth + LocalDB)
 $env:ASPNETCORE_ENVIRONMENT = "Local"
 
-# 3. Create / update both local databases
+# 3. Apply the InventoryContext migrations to the same local database
 dotnet tool run dotnet-ef database update --project Inventory.Api --context InventoryContext
-dotnet tool run dotnet-ef database update --project Inventory.Api --context AccountsContext
 
 # 4. Run unit tests to verify everything works
 dotnet test Inventory.slnx
 ```
 
-Databases created automatically in `(localdb)\MSSQLLocalDB`:
-- `AiDrivenOmsLocal` — inventory, warehouses, catalog, suppliers, rules, purchasing, operations, audit history
-- `AiDrivenOmsIdentityLocal` — user accounts, roles, refresh sessions, password reset tokens
+InventoryContext migrates the application database in `(localdb)\MSSQLLocalDB`:
+- `AiDrivenOmsDemoLocal` — inventory, warehouses, catalog, suppliers, rules, purchasing, operations, audit history
+  and user accounts, roles, refresh sessions, password reset tokens under `dbo`.
 
-> **Note:** Outside `Local`, provide isolated connection strings and a persistent Base64 signing key via environment configuration (`appsettings.Main.json` or host secrets). Never commit credentials.
+Set only `ConnectionStrings:Inventory`. InventoryContext uses `dbo.__EFMigrationsHistory`. All application tables are in `dbo`. Inventory audit entries use `dbo.History` and identity events use `dbo.IdentityHistory`. The demo seeder requires a fresh Local database.
+
+> **Note:** Outside `Local`, provide one `ConnectionStrings:Inventory` value and a persistent Base64 signing key via environment configuration (`appsettings.Main.json` or host secrets). Never commit credentials.
 
 ---
 
@@ -86,7 +97,7 @@ dotnet watch --project Inventory.Api --non-interactive run --launch-profile Loca
 - **Forgot / Reset Password:** In `Local`, the reset token is returned in the response so you can test password resets without an email server.
 - **Role Management:** An **`Administrator`** can promote users to `WarehouseManager`, `ProcurementOfficer`, `SalesExecutive`, or `Administrator` and assign warehouse scope.
 
-To bootstrap the very first `Administrator` on an **empty** identity database (PowerShell 7):
+To bootstrap the very first `Administrator` when `dbo.AspNetUsers` has no users (PowerShell 7):
 
 ```powershell
 Read-Host -MaskInput 'Admin password' | dotnet run --project Inventory.Api --launch-profile Local -- --init-admin
@@ -101,7 +112,7 @@ Read-Host -MaskInput 'Admin password' | dotnet run --project Inventory.Api --lau
 | Run all tests | `dotnet test Inventory.slnx` |
 | Check formatting | `dotnet format whitespace --verify-no-changes --exclude Inventory.Api/Migrations` |
 | Add Inventory migration | `dotnet tool run dotnet-ef migrations add ChangeName --project Inventory.Api --context InventoryContext` |
-| Add Identity migration | `dotnet tool run dotnet-ef migrations add ChangeName --project Inventory.Api --context AccountsContext` |
+| Add Identity migration | `dotnet tool run dotnet-ef migrations add ChangeName --project Inventory.Api --context InventoryContext` |
 | Apply migrations | `dotnet tool run dotnet-ef database update --project Inventory.Api --context InventoryContext` |
 
 Always generate EF Core migrations with `dotnet tool run dotnet-ef` — never write migration files by hand.
@@ -158,6 +169,6 @@ Bruno uses OpenCollection YAML. Configure recoveryEmail locally for administrato
 
 ### Day 2 verification
 
-Run `dotnet test Inventory.slnx -c Release` with SQL Server LocalDB available. The integration suite creates isolated test stores. Use the Bruno Reports requests to check valuation and CSV with the same optional warehouseId. Activity and supplier reports accept a period in days.
+Run `dotnet test Inventory.slnx -c Release` with SQL Server LocalDB available. The integration suite creates a disposable database per fixture. Use the Bruno Reports requests to check valuation and CSV with the same optional warehouseId. Activity and supplier reports accept a period in days.
 
 For a read-only forecast use the Bruno AI request with an authorized warehouseId and horizonDays from 1 through 28. The local engine compares four-week shipment windows and matching weeks 52 weeks earlier. The last 28 days are withheld when measuring error. Missing comparison history produces a null backtestErrorUnits. External explanations are optional and disabled by default.

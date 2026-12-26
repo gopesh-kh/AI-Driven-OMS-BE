@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Inventory.Api.Repositories;
 
 internal sealed class AccountRepository(
-    AccountsContext database,
+    InventoryContext database,
     UserManager<Account> users,
     SignInManager<Account> signIn) : IAccountRepository
 {
@@ -85,5 +85,5 @@ internal sealed class AccountRepository(
             : string.Join(" ", result.Errors.Select(error => error.Description));
     }
 
-    public void Record(IdentityEvent entry) => database.History.Add(entry);
+    public void Record(IdentityEvent entry) => database.IdentityHistory.Add(entry);
 }

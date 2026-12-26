@@ -19,12 +19,14 @@ namespace Inventory.Api.Controllers;
 public sealed class InventoryController(IInventoryService service) : ControllerBase
 {
     /// <summary>Available units grouped by site and product, optionally at a UTC instant.</summary>
+    /// <remarks>Use page and pageSize for SQL paging. The response includes X-Page, X-Page-Size, X-Total-Count and X-Total-Pages.</remarks>
     [HttpGet]
     [ProducesResponseType<IEnumerable<BalanceView>>(StatusCodes.Status200OK)]
-    public Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf) =>
-        service.List(productId, asOf);
+    public Task<IEnumerable<BalanceView>> List(Guid? productId, DateTimeOffset? asOf, Guid? siteId) =>
+        service.List(productId, asOf, siteId);
 
     /// <summary>Latest authorized ledger movements.</summary>
+    /// <remarks>Use page and pageSize for SQL paging. Apply productId to filter before paging.</remarks>
     [HttpGet("ledger")]
     [ProducesResponseType<IEnumerable<LedgerView>>(StatusCodes.Status200OK)]
     public Task<IEnumerable<LedgerView>> Ledger(Guid? productId) =>

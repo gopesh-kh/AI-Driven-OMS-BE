@@ -5,7 +5,7 @@ namespace Inventory.Api.Repositories.Interfaces;
 
 internal interface ISupplierRepository
 {
-    Task<IEnumerable<SupplierView>> ListSuppliers(string? search, CancellationToken cancellationToken = default);
+    Task<IEnumerable<SupplierView>> ListSuppliers(string? search, bool includeContacts, CancellationToken cancellationToken = default);
     Task<Supplier?> FindSupplier(Guid id, CancellationToken cancellationToken = default);
     Task<Product?> FindProduct(Guid id, CancellationToken cancellationToken = default);
     Task<SupplierPriceView?> ResolveEffectivePrice(

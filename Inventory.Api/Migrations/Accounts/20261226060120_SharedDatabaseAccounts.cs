@@ -6,13 +6,17 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Inventory.Api.Migrations.Accounts
 {
     /// <inheritdoc />
-    public partial class InitialIdentity : Migration
+    public partial class SharedDatabaseAccounts : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.EnsureSchema(
+                name: "auth");
+
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
+                schema: "auth",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -27,17 +31,18 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "AspNetUsers",
+                schema: "auth",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Access = table.Column<int>(type: "int", nullable: false),
                     WarehouseId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Disabled = table.Column<bool>(type: "bit", nullable: false),
-                    InvitationDigest = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    InvitationExpiry = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     RefreshDigest = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     RefreshExpiry = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     SessionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ResetOtpHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ResetOtpExpiry = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -60,6 +65,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "History",
+                schema: "auth",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -76,6 +82,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "AspNetRoleClaims",
+                schema: "auth",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -90,6 +97,7 @@ namespace Inventory.Api.Migrations.Accounts
                     table.ForeignKey(
                         name: "FK_AspNetRoleClaims_AspNetRoles_RoleId",
                         column: x => x.RoleId,
+                        principalSchema: "auth",
                         principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -97,6 +105,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserClaims",
+                schema: "auth",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -111,6 +120,7 @@ namespace Inventory.Api.Migrations.Accounts
                     table.ForeignKey(
                         name: "FK_AspNetUserClaims_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "auth",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -118,6 +128,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserLogins",
+                schema: "auth",
                 columns: table => new
                 {
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -131,6 +142,7 @@ namespace Inventory.Api.Migrations.Accounts
                     table.ForeignKey(
                         name: "FK_AspNetUserLogins_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "auth",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -138,6 +150,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserRoles",
+                schema: "auth",
                 columns: table => new
                 {
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -149,12 +162,14 @@ namespace Inventory.Api.Migrations.Accounts
                     table.ForeignKey(
                         name: "FK_AspNetUserRoles_AspNetRoles_RoleId",
                         column: x => x.RoleId,
+                        principalSchema: "auth",
                         principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_AspNetUserRoles_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "auth",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -162,6 +177,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateTable(
                 name: "AspNetUserTokens",
+                schema: "auth",
                 columns: table => new
                 {
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
@@ -175,6 +191,7 @@ namespace Inventory.Api.Migrations.Accounts
                     table.ForeignKey(
                         name: "FK_AspNetUserTokens_AspNetUsers_UserId",
                         column: x => x.UserId,
+                        principalSchema: "auth",
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -182,11 +199,13 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
+                schema: "auth",
                 table: "AspNetRoleClaims",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
+                schema: "auth",
                 table: "AspNetRoles",
                 column: "NormalizedName",
                 unique: true,
@@ -194,33 +213,31 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserClaims_UserId",
+                schema: "auth",
                 table: "AspNetUserClaims",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserLogins_UserId",
+                schema: "auth",
                 table: "AspNetUserLogins",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserRoles_RoleId",
+                schema: "auth",
                 table: "AspNetUserRoles",
                 column: "RoleId");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
+                schema: "auth",
                 table: "AspNetUsers",
                 column: "NormalizedEmail");
 
             migrationBuilder.CreateIndex(
-                name: "IX_AspNetUsers_InvitationDigest",
-                table: "AspNetUsers",
-                column: "InvitationDigest",
-                unique: true,
-                filter: "[InvitationDigest] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_AspNetUsers_RefreshDigest",
+                schema: "auth",
                 table: "AspNetUsers",
                 column: "RefreshDigest",
                 unique: true,
@@ -228,6 +245,7 @@ namespace Inventory.Api.Migrations.Accounts
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
+                schema: "auth",
                 table: "AspNetUsers",
                 column: "NormalizedUserName",
                 unique: true,
@@ -238,28 +256,36 @@ namespace Inventory.Api.Migrations.Accounts
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "AspNetRoleClaims");
+                name: "AspNetRoleClaims",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserClaims");
+                name: "AspNetUserClaims",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserLogins");
+                name: "AspNetUserLogins",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserRoles");
+                name: "AspNetUserRoles",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AspNetUserTokens");
+                name: "AspNetUserTokens",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "History");
+                name: "History",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AspNetRoles");
+                name: "AspNetRoles",
+                schema: "auth");
 
             migrationBuilder.DropTable(
-                name: "AspNetUsers");
+                name: "AspNetUsers",
+                schema: "auth");
         }
     }
 }

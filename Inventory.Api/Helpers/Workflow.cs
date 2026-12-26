@@ -38,6 +38,10 @@ internal sealed class Scope(IHttpContextAccessor accessor)
 {
     private ClaimsPrincipal User => accessor.HttpContext!.User;
 
+    internal bool CanViewSupplierContacts => User.IsInRole(nameof(AccessRole.Admin)) || User.IsInRole(nameof(AccessRole.Buyer));
+
+    internal bool CanViewCustomerContacts => User.IsInRole(nameof(AccessRole.Admin)) || User.IsInRole(nameof(AccessRole.Seller));
+
     internal string Actor => User.FindFirst("sub")!.Value;
 
     internal Guid? Warehouse => User.IsInRole(nameof(AccessRole.WarehouseAdmin))
