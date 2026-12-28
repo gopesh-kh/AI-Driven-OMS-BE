@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Local": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://localhost:5180",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Local" }
+    }
+  }
+}

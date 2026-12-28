@@ -1,0 +1,18 @@
+info:
+  name: Ship part of a reservation
+  type: http
+  seq: 6
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/orders/{{orderId}}/dispatch"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+  body:
+    type: json
+    data: |-
+      { "quantity": 1, "reference": "{{$guid}}" }
+runtime:
+  scripts:
+    - type: tests
+      code: test("Order updated", () => expect(res.getStatus()).to.equal(204));

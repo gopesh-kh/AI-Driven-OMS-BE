@@ -1,0 +1,34 @@
+info:
+  name: POST purchase-orders
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/purchase-orders"
+  body:
+    type: json
+    data: |-
+      {
+        "supplierId": "{{supplierId}}",
+        "siteId": "{{siteId}}",
+        "productId": "{{productId}}",
+        "quantity": 10,
+        "unitPrice": 24.5,
+        "reference": "{{referenceId}}"
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

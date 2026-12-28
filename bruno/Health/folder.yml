@@ -1,0 +1,10 @@
+info:
+  name: Health
+  type: folder
+  seq: 1
+
+request: {}
+
+docs:
+  content: HealthController. Public database connectivity check.
+  type: text/markdown
