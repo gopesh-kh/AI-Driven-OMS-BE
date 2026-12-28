@@ -1,0 +1,32 @@
+info:
+  name: PUT suppliers-id
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/{{apiVersion}}/suppliers/{{supplierId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Apex Logistics",
+        "contactName": "Priya Patel",
+        "contactEmail": "priya@apex.test",
+        "leadTimeDays": 4
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

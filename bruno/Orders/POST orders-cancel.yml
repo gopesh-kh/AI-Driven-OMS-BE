@@ -1,0 +1,14 @@
+info:
+  name: Cancel unshipped quantities
+  type: http
+  seq: 5
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/orders/{{orderId}}/cancel"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+runtime:
+  scripts:
+    - type: tests
+      code: test("Order updated", () => expect(res.getStatus()).to.equal(204));

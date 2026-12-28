@@ -1,0 +1,42 @@
+info:
+  name: GET audit
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/{{apiVersion}}/audit"
+  params:
+    - name: entity
+      value: "{{auditEntity}}"
+      type: query
+      disabled: true
+    - name: action
+      value: "{{auditAction}}"
+      type: query
+      disabled: true
+    - name: recordId
+      value: "{{auditRecordId}}"
+      type: query
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+    - name: pageSize
+      value: "10"
+      type: query
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Expected HTTP status", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,35 @@
+info:
+  name: POST counts
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/counts"
+  body:
+    type: json
+    data: |-
+      {
+        "siteId": "{{siteId}}",
+        "productId": "{{productId}}",
+        "countedQuantity": 10,
+        "reason": "Physical recount",
+        "reference": "{{$guid}}"
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expected HTTP status", () => expect(res.getStatus()).to.equal(201));
+        if (res.getStatus() === 201) bru.setVar("countId", res.getBody().id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

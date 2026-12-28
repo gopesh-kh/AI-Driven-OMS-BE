@@ -1,0 +1,18 @@
+info:
+  name: Return previously shipped items
+  type: http
+  seq: 7
+http:
+  method: POST
+  url: "{{baseUrl}}/api/{{apiVersion}}/orders/{{orderId}}/return"
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+  body:
+    type: json
+    data: |-
+      { "quantity": 1, "reference": "{{$guid}}" }
+runtime:
+  scripts:
+    - type: tests
+      code: test("Order updated", () => expect(res.getStatus()).to.equal(204));
