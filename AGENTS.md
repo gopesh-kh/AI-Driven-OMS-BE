@@ -27,10 +27,22 @@ Use shadcn/ui and shared theme tokens for both modes, centralized copy and opera
 
 - Use `Configurations/` (`IEntityTypeConfiguration<T>` via `ApplyConfigurationsFromAssembly`), feature-scoped `Constants/`, focused `Extensions/` (`ServiceCollectionRepositoryExtensions`, `ServiceCollectionServiceExtensions`, `ServiceCollectionSwaggerExtensions`), and `Middleware/` (`SecurityHeadersMiddleware`, safe `RequestLogMiddleware`).
 - Use `RouteOptions.LowercaseUrls = true`, `JsonStringEnumConverter`, System.Text.Json only, Kestrel `AddServerHeader = false`, HSTS/HTTPS redirection outside `Local`, and `FallbackPolicy = RequireAuthenticatedUser()` with explicit `[AllowAnonymous]` on public endpoints only.
-- Auth uses `username` (not `alias`), standard Login, Sign Up (default `Auditor`), Forgot Password, Reset Password, and Admin Role Management (no invitations). Return `409 Conflict` for duplicates and `400 Bad Request` with detailed validation errors.
+- Use **Microsoft Logging only** (`AddSimpleConsole` + `AddFilter`); Serilog has been removed. Register common `400`, `401`, `403`, and `500` `[ProducesResponseType]` attributes globally in `Startup.cs` rather than repeating them on controllers.
+- Auth uses `username` (not `alias`), standard Login, Sign Up (default `User` role), Forgot Password, Reset Password, and Admin Role Management (`Admin`, `WarehouseAdmin`, `Buyer`, `Seller`, `User`; no invitations). Return `409 Conflict` for duplicates and `400 Bad Request` with detailed validation errors.
 - Refresh cookies must use `HttpOnly`, `SameSite=Strict`, `Secure` (always outside `Local`), `IsEssential`, and scoped `Path=/api/v1/auth` for both append and delete.
+- AI assistant (`POST /api/v1/ai/ask`) supports `Local` (default rule engine + safe allowlisted `AiQueryPlan` → `AiQueryPlanParser` → parameterized EF Core SQL in `InsightsRepository.QueryPlan.cs`), `LocalLlm` (loopback Ollama / LM Studio), and cloud providers (`Groq`, `Grok`, `Gemini`, `OpenAI`) with positive out-of-scope guardrails and Hindi (Devanagari) detection. Never execute raw LLM-generated SQL.
+- Keep `appsettings.json` sanitized with `ENTER_YOUR_*` placeholders (`Provider: "Local"`, `DailyLimit: 0`, `NoCostAccessVerified: false`). Real keys belong only in ignored `appsettings.Local.json`.
+- Keep clean, domain-based file names (`Dtos/Operations.cs`, `Inventory.Tests/OperationsTests.cs`); do not reintroduce temporary phase names like `Day2*`.
 - Do not copy `rsg-api` anti-patterns: wildcard CORS with credentials, `Headers.Add`, bogus `Set-Cookie` headers, deprecated `X-XSS-Protection`, invalid CSP, Newtonsoft + System.Text.Json mixing, `BuildServiceProvider()` in `ConfigureServices`, or universal `CrudBaseController<T>` / `CrudBaseRepository<T>`.
-- Never stage or push `.agents`, `.cursor`, or `HANDOFF.md`.
+- Never stage or push `.agents`, `.cursor`, `HANDOFF.md`, or `appsettings.Local.json`.
+
+## PR review scope
+
+When reviewing a pull request or code diff against a PR description:
+
+- **Do not flag out-of-scope features as missing.** If the PR description mentions extra features that are not part of the implemented application in this repository, ignore those feature gaps completely during feature completeness checks.
+- **Review only what is actually implemented** in this codebase.
+- **Still report every other issue thoroughly** across all severity levels — **Critical**, **High**, **Medium**, **Low**, and **Informational** — including correctness bugs, security and privacy issues, layer violations, EF Core / SQL performance issues, missing edge-case handling, Bruno/Swagger drift, test gaps, and Clean Code / refactoring improvements.
 
 ## Required verification for AI-Driven-OMS
 

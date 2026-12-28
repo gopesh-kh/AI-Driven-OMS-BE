@@ -1,5 +1,9 @@
 # Inventory management — AI-Driven-OMS-BE plan
 
+## Current implemented state (`dev` · `affb2b1`, 20 clean commits)
+
+All core modules (1–15) are implemented on a single `InventoryContext` (`AiDrivenOmsDemoLocal`, `dbo` schema) with 16 controllers, 70 Bruno `.yml` requests, Microsoft Logging only (Serilog removed), global `[ProducesResponseType]` filters, `LocalDemoSeed*.cs` demo data, and safe pluggable AI adapters (`Local` rule engine + allowlisted `AiQueryPlan` NL-to-Query pipeline, `LocalLlm`, `Groq`, `Grok`, `Gemini`, `OpenAI`) with positive out-of-scope guardrails and Hindi detection. Roles are `Admin`, `WarehouseAdmin`, `Buyer`, `Seller`, and `User` (default self-registration role). Notifications remain deferred.
+
 ## Laptop setup and seeded demo
 
 Added the template-style workspace README and refreshed both repository READMEs. Extended the Local-only demo seeder with demo.* accounts and synthetic transactions in AiDrivenOmsDemoLocal. SQL verified five role accounts, three added warehouses, six SKUs, two suppliers, two customers, four purchase orders, seven sales orders, two transfers, two counts, one pending approval, 41 movements and 167 audit entries. Existing accounts and data preserved. Release build passed with no warnings or errors. No test suites or pushes.
@@ -81,7 +85,7 @@ This table records the current local dev trees. The detailed sections below desc
 
 Notifications remain deferred. No publication authorized for this audit. Keep provider calls off unless verified free access is configured.
 
-Confirmed source — AI_Driven_Inventory_Management_System.pdf, 11 pages. Pages 1–6 define roles, modules and workflows. Pages 7–9 define reporting, rules, notifications and AI. Pages 10–11 specify the solution constraints. The future scope on pages 9–10 stays outside this release, including autonomous purchasing, anomaly detection, scanning, batch tracking, custom ML and microservices. User decisions override the brief. Use Microsoft SQL Server with EF Core and support Gemini and OpenAI through separate backend adapters. Defer the notification module and scheduled email delivery. Keep manual report exports, approval queues and on-screen stock indicators. Use local ASP.NET Core Identity in a separate SQL Server database with self-registration as Auditor and admin role assignment.
+Confirmed source — AI_Driven_Inventory_Management_System.pdf, 11 pages. Pages 1–6 define roles, modules and workflows. Pages 7–9 define reporting, rules, notifications and AI. Pages 10–11 specify the solution constraints. The future scope on pages 9–10 stays outside this release, including autonomous purchasing, anomaly detection, scanning, batch tracking, custom ML and microservices. User decisions override the brief. Use Microsoft SQL Server with EF Core and support Gemini and OpenAI through separate backend adapters. Defer the notification module and scheduled email delivery. Keep manual report exports, approval queues and on-screen stock indicators. Use local ASP.NET Core Identity in the shared `InventoryContext` (`dbo` schema) with self-registration as `User` and admin role assignment (`Admin`, `WarehouseAdmin`, `Buyer`, `Seller`, `User`).
 
 ## Engineering defaults
 

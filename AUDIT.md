@@ -1,4 +1,12 @@
-# Audit remediation · 24 December 2026
+# Audit remediation · Current state
+
+## Current verified baseline (20 clean commits on `dev` · `affb2b1`)
+
+- **Logging & controllers:** Removed Serilog completely; switched to **Microsoft Logging only** (`AddSimpleConsole` + `AddFilter`). Registered common `400`/`401`/`403`/`500` `[ProducesResponseType]` attributes globally in `Startup.cs` and removed duplicate annotations across all 16 controllers. Renamed `Dtos/Operations.cs` and `Inventory.Tests/OperationsTests.cs`.
+- **AI assistant & providers:** `POST /api/v1/ai/ask` supports `Local` (default rule engine + allowlisted NL-to-Query pipeline: `AiQueryPlan` → `AiQueryPlanParser` → parameterized EF Core SQL in `InsightsRepository.QueryPlan.cs` with mandatory warehouse `Scope`), `LocalLlm` (Ollama/LM Studio loopback, 90s timeout, `max_tokens: 180`, `temperature: 0.0`), and cloud adapters (`Groq`, `Grok`, `Gemini`, `OpenAI`). Added positive out-of-scope guardrails, Hindi (Devanagari) detection/responses, and direct `warehouses`/`suppliers`/`customers` intents. Fixed `TopSellers` and `ReorderStock` EF Core translation issues. Tracked `appsettings.json` is sanitized with `ENTER_YOUR_*` placeholders.
+- **Database & demo data:** Single `InventoryContext` in `AiDrivenOmsDemoLocal` (`dbo` schema, `dbo.History` + `dbo.IdentityHistory`). Roles: `Admin`, `WarehouseAdmin`, `Buyer`, `Seller`, `User` (default self-registration role). Expanded `LocalDemoSeed*.cs` preserving existing `AspNetUsers` accounts and linked warehouse IDs with zero orphan balances.
+- **Bruno collection:** Verified 16 controllers / 70 `.yml` requests (100% route and verb coverage); updated stale `"Auditor"` role example to `"User"`.
+- **Verification:** `dotnet test Inventory.slnx -c Release` passed **120/120** (plus targeted `AiQueryPlanTests` **14/14**, `NarrativeTests` **13/13**, `OperationsTests` **3/3**, 0 warnings, 0 errors).
 
 ## Laptop setup and seeded demo
 
