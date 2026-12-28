@@ -8,7 +8,7 @@ http:
   url: "{{baseUrl}}/api/{{apiVersion}}/administration/users/{{userId}}"
   body:
     type: json
-    data: '{"role":"Auditor","disabled":false}'
+    data: '{"role":"User","disabled":false}'
   auth:
     type: bearer
     token: "{{accessToken}}"
