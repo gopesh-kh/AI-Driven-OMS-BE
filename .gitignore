@@ -55,3 +55,15 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+appsettings.Local.json
+appsettings.*.Secrets.json
+.env*
+!.env.example
+*.mdf
+*.ldf
+.vs/
+
+/.agents/
+/.cursor/
+/HANDOFF.md
